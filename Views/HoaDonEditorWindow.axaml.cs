@@ -48,6 +48,7 @@ public partial class HoaDonEditorWindow : Window
                 TenSanPham = it.TenSanPham,
                 DonViTinh = it.DonViTinh,
                 SoLuong = it.SoLuong,
+                SoLuongBanDau = it.SoLuong,
                 DonGia = it.DonGia,
                 GiamGia = it.GiamGia,
                 GhiChu = it.GhiChu,
@@ -189,7 +190,10 @@ public partial class HoaDonEditorWindow : Window
         var lyDoSua = TxtLyDoChinhSua.Text?.Trim();
         if (string.IsNullOrWhiteSpace(lyDoSua))
         {
-            lyDoSua = "Không cung cấp lý do";
+            TxtError.Text = "Vui lòng nhập lý do chỉnh sửa hóa đơn.";
+            TxtError.IsVisible = true;
+            TxtLyDoChinhSua.Focus();
+            return;
         }
 
         if (_items.Count == 0)
@@ -200,8 +204,10 @@ public partial class HoaDonEditorWindow : Window
         }
 
         BtnLuu.IsEnabled = false;
+        BtnLuu.Content = "Đang lưu...";
         try
         {
+            await Task.Yield();
             var request = new HoaDonEditRequest
             {
                 HoaDonId = _receipt.HoaDonId,
@@ -222,6 +228,7 @@ public partial class HoaDonEditorWindow : Window
             TxtError.Text = $"Lỗi: {ex.Message}";
             TxtError.IsVisible = true;
             BtnLuu.IsEnabled = true;
+            BtnLuu.Content = "💾 Lưu thay đổi";
         }
     }
 }

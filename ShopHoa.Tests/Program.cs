@@ -1277,9 +1277,9 @@ internal class Program
 
     public static int KiemTraIssue89_KhongBatBuocLyDo()
     {
-        Console.Write("[Kiểm tra Issue #89] Bỏ bắt buộc nhập lý do khi chỉnh sửa hóa đơn & phiếu nhập... ");
+        Console.Write("[Kiểm tra Issue #89] Bắt buộc nhập lý do hóa đơn, phiếu nhập giữ nguyên quy định... ");
 
-        // 1. Hóa đơn: để trống lý do -> tự động lưu 'Không cung cấp lý do'
+        // 1. Hóa đơn: để trống lý do -> phải báo lỗi
         var hdReqRong = new HoaDonEditRequest
         {
             HoaDonId = 1,
@@ -1290,9 +1290,11 @@ internal class Program
                 new() { SanPhamId = 1, SoLuong = 5, DonGia = 20000 }
             }
         };
-        DatabaseService.ValidateHoaDonEditRequest(hdReqRong);
-        if (hdReqRong.LyDoSua != "Không cung cấp lý do")
-            throw new Exception($"Lý do hóa đơn khi để trống phải là 'Không cung cấp lý do', thực tế: '{hdReqRong.LyDoSua}'");
+        bool hdKhongCoLyDoBiTuChoi = false;
+        try { DatabaseService.ValidateHoaDonEditRequest(hdReqRong); }
+        catch (InvalidOperationException) { hdKhongCoLyDoBiTuChoi = true; }
+        if (!hdKhongCoLyDoBiTuChoi)
+            throw new Exception("Hóa đơn để trống lý do phải bị từ chối.");
 
         // 2. Hóa đơn: có nhập lý do -> giữ nguyên lý do
         var hdReqCoLyDo = new HoaDonEditRequest
@@ -1371,7 +1373,7 @@ internal class Program
         if (!daBaoLoiPnThieuNcc)
             throw new Exception("Phiếu nhập thiếu nhà cung cấp phải bị từ chối!");
 
-        Console.WriteLine("PASSED (Để trống lý do tự động ghi 'Không cung cấp lý do' & giữ nguyên lý do khi có nhập) ✓");
+        Console.WriteLine("PASSED (Hóa đơn bắt buộc nhập lý do, phiếu nhập giữ quy định cũ) ✓");
         return 0;
     }
 

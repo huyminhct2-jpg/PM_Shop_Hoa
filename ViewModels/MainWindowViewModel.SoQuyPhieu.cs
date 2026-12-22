@@ -974,7 +974,7 @@ public sealed partial class MainWindowViewModel
             }
 
             receipt.ThongTinTiem = await LayThongTinTiemChoHoaDonAsync();
-            var invoiceWindow = new InvoiceWindow(receipt, ThuCongNoTuChiTietHoaDonAsync, XuLySauKhiHuyHoaDonAsync, TaoLaiHoaDonTuMaHoaDonAsync);
+            var invoiceWindow = new InvoiceWindow(receipt, ThuCongNoTuChiTietHoaDonAsync, XuLySauKhiHuyHoaDonAsync, TaoLaiHoaDonTuMaHoaDonAsync, XuLySauKhiSuaHoaDonAsync, SaoChepHoaDonSangDonNhapBanHangAsync);
             await invoiceWindow.ShowDialog(OwnerWindow);
 
             // Làm mới chi tiết phiếu nếu có thay đổi

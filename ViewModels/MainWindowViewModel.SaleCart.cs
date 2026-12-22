@@ -195,6 +195,15 @@ public sealed partial class MainWindowViewModel
         state.PhuongThucThanhToan = SelectedSalePaymentMethod?.Ma ?? "TIEN_MAT";
         state.Subtotal = SaleSubtotal;
         state.TotalAmount = SaleTotal;
+        var thoiGianBanHienTai = SaleThoiGianBan ?? DateTime.Now;
+        state.ThoiGianBanDaTuyChinh = _saleThoiGianBanDaTuyChinh;
+        state.ThoiGianBan = new DateTime(
+            thoiGianBanHienTai.Year,
+            thoiGianBanHienTai.Month,
+            thoiGianBanHienTai.Day,
+            SaleGioBan,
+            SalePhutBan,
+            0);
         state.UpdatedAt = DateTime.Now;
         state.HoaDonGocBiHuyId = _hoaDonGocBiHuyId > 0 ? (uint)_hoaDonGocBiHuyId : null;
         state.MaHoaDonGocBiHuy = _maHoaDonGocBiHuy;
@@ -285,6 +294,12 @@ public sealed partial class MainWindowViewModel
             SaleCanGiaoHang = state.CanGiaoHang;
             SaleInKemSdtDiaChi = state.InKemSdtDiaChi;
             SaleGhiChu = state.GhiChu ?? "";
+            _saleThoiGianBanDaTuyChinh = state.ThoiGianBanDaTuyChinh;
+            SaleThoiGianBan = state.ThoiGianBanDaTuyChinh && state.ThoiGianBan != default
+                ? state.ThoiGianBan
+                : DateTime.Now;
+            SaleGioBan = SaleThoiGianBan?.Hour ?? DateTime.Now.Hour;
+            SalePhutBan = SaleThoiGianBan?.Minute ?? DateTime.Now.Minute;
             SaleDiscountMode = string.IsNullOrWhiteSpace(state.DiscountMode) ? "Số tiền" : state.DiscountMode;
             SaleDiscountInput = state.DiscountInput;
             SaleDiscountAmount = state.DiscountAmount;

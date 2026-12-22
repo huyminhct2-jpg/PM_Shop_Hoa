@@ -2313,7 +2313,36 @@
 
             <!-- Khách hàng – thu gọn -->
             <StackPanel Grid.Row="0" Spacing="8">
-              <TextBlock Text="Khách hàng" Foreground="#61736E" FontSize="11.5" FontWeight="SemiBold" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="Khách hàng" Foreground="#61736E" FontSize="11.5"
+                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5"
+                            HorizontalAlignment="Right">
+                  <controls:DateInputBox Width="220" Height="34"
+                                         Value="{Binding SaleThoiGianBan, Mode=TwoWay}"
+                                         ToolTip.Tip="Ngày bán tùy chỉnh" />
+                  <Border BorderBrush="#D8E5E0" BorderThickness="1"
+                          CornerRadius="8" Background="White" Height="34"
+                          Padding="4,0" ToolTip.Tip="Giờ bán tùy chỉnh">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="2">
+                      <TextBox Width="32" Height="30" Padding="0"
+                               Text="{Binding SaleGioBan, Mode=TwoWay, StringFormat={}{0:D2}}"
+                               TextAlignment="Center" VerticalContentAlignment="Center"
+                               BorderThickness="0" Background="Transparent"
+                               FontSize="12" FontWeight="SemiBold"
+                               ToolTip.Tip="Giờ (0-23)" />
+                      <TextBlock Text=":" Foreground="#94A3B8"
+                                 VerticalAlignment="Center" FontWeight="Bold" />
+                      <TextBox Width="32" Height="30" Padding="0"
+                               Text="{Binding SalePhutBan, Mode=TwoWay, StringFormat={}{0:D2}}"
+                               TextAlignment="Center" VerticalContentAlignment="Center"
+                               BorderThickness="0" Background="Transparent"
+                               FontSize="12" FontWeight="SemiBold"
+                               ToolTip.Tip="Phút (0-59)" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Grid>
 
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                 <TextBox x:Name="SaleCustomerSearchBox"

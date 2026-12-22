@@ -105,6 +105,7 @@ public sealed partial class MainWindowViewModel
             case nameof(SaleDiscountMode):
             case nameof(TienKhachDua):
             case nameof(SelectedSalePaymentMethod):
+            case nameof(SaleThoiGianBan):
                 ScheduleSaleCartAutoSave();
                 break;
         }

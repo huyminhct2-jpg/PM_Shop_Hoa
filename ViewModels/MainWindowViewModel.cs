@@ -14,6 +14,7 @@ using ShopHoa.Models;
 using ShopHoa.Services;
 using ShopHoa.Views;
 using System.Globalization;
+using Avalonia.Threading;
 
 namespace ShopHoa.ViewModels;
 
@@ -230,6 +231,37 @@ public partial class MainWindowViewModel : ObservableObject
 
         // Gọi load danh sách nhóm sản phẩm tự động khi ViewModel khởi tạo
         _ = LoadNhomSanPhamAsync();
+
+        _saleThoiGianRealtimeTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromSeconds(1)
+        };
+        _saleThoiGianRealtimeTimer.Tick += (_, _) =>
+        {
+            if (_saleThoiGianBanDaTuyChinh)
+                return;
+
+            var bayGio = DateTime.Now;
+            var hienTai = SaleThoiGianBan;
+            if (hienTai is not null
+                && hienTai.Value.Hour == bayGio.Hour
+                && hienTai.Value.Minute == bayGio.Minute
+                && hienTai.Value.Date == bayGio.Date)
+                return;
+
+            _dangCapNhatThoiGianRealtime = true;
+            try
+            {
+                SaleGioBan = bayGio.Hour;
+                SalePhutBan = bayGio.Minute;
+                SaleThoiGianBan = bayGio;
+            }
+            finally
+            {
+                _dangCapNhatThoiGianRealtime = false;
+            }
+        };
+        _saleThoiGianRealtimeTimer.Start();
     }
 
     /// <summary>
@@ -436,6 +468,75 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private string saleCustomerAddress = "";
     [ObservableProperty] private bool saleCanGiaoHang;
     [ObservableProperty] private bool saleInKemSdtDiaChi;
+    [ObservableProperty] private DateTime? saleThoiGianBan = DateTime.Now;
+    [ObservableProperty] private int saleGioBan = DateTime.Now.Hour;
+    [ObservableProperty] private int salePhutBan = DateTime.Now.Minute;
+    private bool _saleThoiGianBanDaTuyChinh;
+    private DispatcherTimer? _saleThoiGianRealtimeTimer;
+    private bool _dangCapNhatThoiGianRealtime;
+
+    partial void OnSaleThoiGianBanChanged(DateTime? value)
+    {
+        if (value is not { } thoiGian)
+            return;
+
+        if (SaleGioBan != thoiGian.Hour)
+            SaleGioBan = thoiGian.Hour;
+        if (SalePhutBan != thoiGian.Minute)
+            SalePhutBan = thoiGian.Minute;
+        if (!_dangNapDonBan && !_dangCapNhatThoiGianRealtime)
+            _saleThoiGianBanDaTuyChinh = true;
+        ScheduleSaleCartAutoSave();
+    }
+
+    partial void OnSaleGioBanChanged(int value)
+    {
+        if (_dangNapDonBan || _dangCapNhatThoiGianRealtime)
+            return;
+
+        var gio = Math.Clamp(value, 0, 23);
+        if (gio != value)
+        {
+            SaleGioBan = gio;
+            return;
+        }
+
+        _saleThoiGianBanDaTuyChinh = true;
+        CapNhatThoiGianBanTheoGioPhut();
+    }
+
+    partial void OnSalePhutBanChanged(int value)
+    {
+        if (_dangNapDonBan || _dangCapNhatThoiGianRealtime)
+            return;
+
+        var phut = Math.Clamp(value, 0, 59);
+        if (phut != value)
+        {
+            SalePhutBan = phut;
+            return;
+        }
+
+        _saleThoiGianBanDaTuyChinh = true;
+        CapNhatThoiGianBanTheoGioPhut();
+    }
+
+    private void CapNhatThoiGianBanTheoGioPhut()
+    {
+        var hienTai = SaleThoiGianBan ?? DateTime.Now;
+        var moi = new DateTime(
+            hienTai.Year,
+            hienTai.Month,
+            hienTai.Day,
+            SaleGioBan,
+            SalePhutBan,
+            0);
+
+        if (SaleThoiGianBan != moi)
+            SaleThoiGianBan = moi;
+        else
+            ScheduleSaleCartAutoSave();
+    }
 
     partial void OnSaleCanGiaoHangChanged(bool value)
     {
@@ -4923,6 +5024,11 @@ public partial class MainWindowViewModel : ObservableObject
         SaleSearchText = "";
         _saleSearchCompositionText = string.Empty;
         SaleGhiChu = "";
+        var bayGio = DateTime.Now;
+        SaleGioBan = bayGio.Hour;
+        SalePhutBan = bayGio.Minute;
+        SaleThoiGianBan = bayGio;
+        _saleThoiGianBanDaTuyChinh = false;
 
         SaleTotal = 0;
         SaleSubtotal = 0;
@@ -8683,7 +8789,8 @@ public partial class MainWindowViewModel : ObservableObject
                 diaChi: diaChiDayDu,                 // ← dùng bản đã ghép
                 inKemThongTin: SaleInKemSdtDiaChi,
                 hoaDonGocId: hoaDonGocIdSnapshot,
-                maHoaDonGoc: maHoaDonGocSnapshot);
+                maHoaDonGoc: maHoaDonGocSnapshot,
+                thoiGianBan: SaleThoiGianBan);
         }
         catch (Exception ex)
         {
@@ -8765,7 +8872,7 @@ public partial class MainWindowViewModel : ObservableObject
             // dùng vừa sửa ở màn "Thông tin tiệm" cũng thấy ngay ở hóa đơn này.
             receipt.ThongTinTiem = await LayThongTinTiemChoHoaDonAsync();
 
-            var invoiceWindow = new InvoiceWindow(receipt, ThuCongNoTuChiTietHoaDonAsync, XuLySauKhiHuyHoaDonAsync, TaoLaiHoaDonTuMaHoaDonAsync);
+            var invoiceWindow = new InvoiceWindow(receipt, ThuCongNoTuChiTietHoaDonAsync, XuLySauKhiHuyHoaDonAsync, TaoLaiHoaDonTuMaHoaDonAsync, XuLySauKhiSuaHoaDonAsync, SaoChepHoaDonSangDonNhapBanHangAsync);
             await invoiceWindow.ShowDialog(owner);
         }
         catch (Exception ex)
@@ -8824,7 +8931,7 @@ public partial class MainWindowViewModel : ObservableObject
 
             receipt.ThongTinTiem = await LayThongTinTiemChoHoaDonAsync();
 
-            var invoiceWindow = new InvoiceWindow(receipt, ThuCongNoTuChiTietHoaDonAsync, XuLySauKhiHuyHoaDonAsync, TaoLaiHoaDonTuMaHoaDonAsync);
+            var invoiceWindow = new InvoiceWindow(receipt, ThuCongNoTuChiTietHoaDonAsync, XuLySauKhiHuyHoaDonAsync, TaoLaiHoaDonTuMaHoaDonAsync, XuLySauKhiSuaHoaDonAsync, SaoChepHoaDonSangDonNhapBanHangAsync);
             await invoiceWindow.ShowDialog(OwnerWindow);
         }
         catch (Exception ex)
@@ -10125,7 +10232,9 @@ public partial class MainWindowViewModel : ObservableObject
                         receipt,
                         ThuCongNoTuChiTietHoaDonAsync,
                         XuLySauKhiHuyHoaDonAsync,
-                        TaoLaiHoaDonTuMaHoaDonAsync);
+                        TaoLaiHoaDonTuMaHoaDonAsync,
+                        XuLySauKhiSuaHoaDonAsync,
+                        SaoChepHoaDonSangDonNhapBanHangAsync);
                     await invoiceWindow.ShowDialog(OwnerWindow);
                 }
                 return;

@@ -14,6 +14,8 @@ public partial class InvoiceWindow : Window
     private readonly Func<HoaDonBanHangReceipt, Window, Task<HoaDonBanHangReceipt?>>? _thuCongNo;
     private readonly Func<HuyHoaDonResult, Task>? _onHoaDonCancelled;
     private readonly Func<string, Task>? _onTaoLaiHoaDon;
+    private readonly Func<HoaDonBanHangReceipt, Task>? _onHoaDonEdited;
+    private readonly Func<HoaDonBanHangReceipt, Task>? _onSaoChepHoaDon;
 
     public InvoiceWindow() : this(new HoaDonBanHangReceipt())
     {
@@ -28,12 +30,16 @@ public partial class InvoiceWindow : Window
         HoaDonBanHangReceipt receipt,
         Func<HoaDonBanHangReceipt, Window, Task<HoaDonBanHangReceipt?>>? thuCongNo,
         Func<HuyHoaDonResult, Task>? onHoaDonCancelled = null,
-        Func<string, Task>? onTaoLaiHoaDon = null)
+        Func<string, Task>? onTaoLaiHoaDon = null,
+        Func<HoaDonBanHangReceipt, Task>? onHoaDonEdited = null,
+        Func<HoaDonBanHangReceipt, Task>? onSaoChepHoaDon = null)
     {
         InitializeComponent();
         _thuCongNo = thuCongNo;
         _onHoaDonCancelled = onHoaDonCancelled;
         _onTaoLaiHoaDon = onTaoLaiHoaDon;
+        _onHoaDonEdited = onHoaDonEdited;
+        _onSaoChepHoaDon = onSaoChepHoaDon;
         CapNhatGiaoDienTheoReceipt(receipt);
     }
 
@@ -54,6 +60,8 @@ public partial class InvoiceWindow : Window
         RecreateInvoiceButton.IsVisible = receipt.LaHoaDonDaHuy && DatabaseService.CoQuyenTaoLaiHoaDonHienTai();
         EditInvoiceButton.IsVisible =
             !receipt.LaHoaDonDaHuy && DatabaseService.CoQuyenChinhSuaHoaDonHienTai();
+        CopyInvoiceToSaleButton.IsVisible =
+            !receipt.LaHoaDonDaHuy && !receipt.LaHoaDonTongHop;
         HistoryInvoiceButton.IsVisible = true;
     }
 
@@ -61,6 +69,29 @@ public partial class InvoiceWindow : Window
     {
         // Hóa đơn đã hủy hoặc đã trả đủ (ConNo <= 0) không được phép thu nợ.
         ThanhToanCongNoButton.IsVisible = !receipt.LaHoaDonDaHuy && receipt.ConNo > 0;
+    }
+
+    private async void CopyInvoiceToSaleButton_OnClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not HoaDonBanHangReceipt receipt)
+            return;
+
+        if (_onSaoChepHoaDon is null)
+        {
+            await HienThiThongBaoAsync("Thông báo", "Không thể mở giỏ bán hàng để sao chép hóa đơn.");
+            return;
+        }
+
+        CopyInvoiceToSaleButton.IsEnabled = false;
+        try
+        {
+            Close();
+            await _onSaoChepHoaDon(receipt);
+        }
+        finally
+        {
+            CopyInvoiceToSaleButton.IsEnabled = true;
+        }
     }
 
     private async void RecreateInvoiceButton_OnClick(object? sender, RoutedEventArgs e)
@@ -326,6 +357,8 @@ public partial class InvoiceWindow : Window
             if (updated != null)
             {
                 CapNhatGiaoDienTheoReceipt(updated);
+                if (_onHoaDonEdited is not null)
+                    await _onHoaDonEdited(updated);
                 await HienThiThongBaoAsync("Thành công", $"Đã cập nhật hóa đơn {updated.MaHoaDon} thành công.");
             }
         }

@@ -162,6 +162,157 @@ public sealed partial class MainWindowViewModel
         }
     }
 
+    public async Task SaoChepHoaDonSangDonNhapBanHangAsync(HoaDonBanHangReceipt receipt)
+    {
+        if (receipt.LaHoaDonDaHuy || receipt.LaHoaDonTongHop)
+            return;
+
+        IsSalesPanelVisible = true;
+        SelectedMenu = "Bán hàng";
+        StatusMessage = $"Đang nạp hóa đơn {receipt.MaHoaDon} vào giỏ bán hàng...";
+
+        await EnsureSaleCartSessionAsync();
+
+        if (ActiveSaleCartTab is { } oldTab)
+        {
+            ChupDonBanDangMo(oldTab);
+            _saleCartDirty = false;
+        }
+
+        var tab = TaoCartTab(new SaleCartDraftState { SoThuTu = SaleCartTabs.Count == 0
+            ? 1
+            : SaleCartTabs.Max(t => t.State.SoThuTu) + 1 });
+        SaleCartTabs.Add(tab);
+        OnPropertyChanged(nameof(CoNhieuDonBan));
+        KichHoatCartTab(tab);
+        ResetDonHangVeMacDinh();
+
+        IsSalesPanelVisible = true;
+        SelectedMenu = "Bán hàng";
+        StatusMessage = $"Đang nạp hóa đơn {receipt.MaHoaDon} vào giỏ bán hàng...";
+
+        var sanPhamTask = _db.GetSanPhamAsync();
+        Task<IReadOnlyList<KhachHang>>? khachTask = receipt.KhachHangId is > 0
+            ? _db.GetKhachHangAsync()
+            : null;
+        await Task.WhenAll(
+            sanPhamTask,
+            khachTask ?? Task.FromResult<IReadOnlyList<KhachHang>>([]));
+
+        var danhSachSanPham = sanPhamTask.Result;
+        if (receipt.KhachHangId is > 0)
+        {
+            var tatCaKhach = khachTask!.Result;
+            var khach = tatCaKhach.FirstOrDefault(k => k.Id == receipt.KhachHangId);
+            if (khach is not null)
+            {
+                SelectedSaleCustomer = khach;
+                SaleCustomerName = khach.TenKhachHang;
+                SaleCustomerPhone = string.IsNullOrWhiteSpace(receipt.SoDienThoai)
+                    ? khach.SoDienThoai ?? ""
+                    : receipt.SoDienThoai!;
+                SaleCustomerAddress = string.IsNullOrWhiteSpace(receipt.DiaChi)
+                    ? TaoDiaChiDayDu(khach)
+                    : receipt.DiaChi!;
+            }
+        }
+        else
+        {
+            SelectedSaleCustomer = null;
+            SaleCustomerName = string.IsNullOrWhiteSpace(receipt.TenKhachHang)
+                ? "Khách lẻ"
+                : receipt.TenKhachHang;
+            SaleCustomerPhone = receipt.SoDienThoai ?? "";
+            SaleCustomerAddress = receipt.DiaChi ?? "";
+        }
+
+        SaleInKemSdtDiaChi = receipt.InKemThongTin;
+        SaleGhiChu = receipt.GhiChu ?? "";
+
+        var canhBao = new List<string>();
+        foreach (var dong in receipt.Items)
+        {
+            var sp = danhSachSanPham.FirstOrDefault(p =>
+                p.Id == dong.SanPhamId
+                || (!string.IsNullOrWhiteSpace(dong.MaSanPham)
+                    && string.Equals(p.MaSanPham, dong.MaSanPham, StringComparison.OrdinalIgnoreCase)));
+            if (sp is null)
+            {
+                canhBao.Add($"Không tìm thấy '{dong.TenSanPham}' trong danh mục.");
+                continue;
+            }
+
+            var sanPhamSaoChep = new SanPham
+            {
+                Id = sp.Id,
+                MaSanPham = sp.MaSanPham,
+                TenSanPham = sp.TenSanPham,
+                DonViTinh = string.IsNullOrWhiteSpace(dong.DonViTinh) ? sp.DonViTinh : dong.DonViTinh,
+                GiaBan = dong.DonGia > 0 ? dong.DonGia : sp.GiaBan,
+                GiaVon = sp.GiaVon,
+                TonKho = sp.TonKho,
+                NhomSanPhamId = sp.NhomSanPhamId,
+                NhomSanPham = sp.NhomSanPham
+            };
+
+            var cartItem = new SaleCartItem
+            {
+                SanPham = sanPhamSaoChep,
+                SoLuong = dong.SoLuong > 0 ? dong.SoLuong : 1,
+                DonGia = dong.DonGia > 0 ? dong.DonGia : sp.GiaBan,
+                GiamGia = dong.GiamGia
+            };
+            cartItem.QuantityChanged += RecalculateSaleTotal;
+            cartItem.QuantityExceeded += OnQuantityExceeded;
+            SaleCart.Add(cartItem);
+        }
+
+        SaleDiscountMode = "Số tiền";
+        SaleDiscountInput = receipt.GiamGia;
+        RecalculateSaleTotal();
+
+        if (LaKhachLe)
+            TienKhachDua = SaleTotal;
+        else
+            TienKhachDua = 0;
+
+        RecalculatePayment();
+        IsSalesPanelVisible = true;
+        SelectedMenu = "Bán hàng";
+
+        var thongBao = canhBao.Count > 0
+            ? " Lưu ý: " + string.Join("; ", canhBao)
+            : "";
+        StatusMessage = $"Đã sao chép hóa đơn {receipt.MaHoaDon} sang giỏ bán hàng mới.{thongBao}";
+    }
+
+    public async Task XuLySauKhiSuaHoaDonAsync(HoaDonBanHangReceipt receipt)
+    {
+        _invoicesLoaded = false;
+        _customersLoaded = false;
+
+        await Task.WhenAll(
+            LoadInvoicesAsync(),
+            LoadCustomersAsync());
+
+        _ = LoadProductsAsync();
+
+        if (IsSoQuySelected)
+        {
+            try
+            {
+                await TaiLaiSoQuyAsync();
+            }
+            catch (Exception ex)
+            {
+                SafeLog.WriteError("Loi lam moi so quy sau khi sua hoa don", ex);
+            }
+        }
+
+        _ = LamMoiTongQuanNeuDangMoAsync();
+        StatusMessage = $"Đã cập nhật hóa đơn {receipt.MaHoaDon}.";
+    }
+
     /// <summary>
     /// Sao chép thông tin từ hóa đơn vừa hủy sang một đơn nháp mới trên màn Bán hàng.
     /// Lưu ý: Chỉ tạo dữ liệu nháp trên giao diện Bán hàng, tuyệt đối chưa tạo hóa đơn mới

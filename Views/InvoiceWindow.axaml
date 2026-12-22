@@ -557,6 +557,13 @@
 
       <!-- CÁC NÚT THAO TÁC -->
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+        <Button x:Name="CopyInvoiceToSaleButton"
+          Content="📋 Sao chép sang bán hàng"
+          Classes="btn-edit-invoice"
+          IsVisible="False"
+          Click="CopyInvoiceToSaleButton_OnClick"
+          ToolTip.Tip="Tạo giỏ bán hàng mới từ hóa đơn này để bán lại cho khách" />
+
         <Button x:Name="RecreateInvoiceButton" Content="🔄 Tạo lại hóa đơn"
           Classes="btn-recreate-invoice" IsVisible="False"
           Click="RecreateInvoiceButton_OnClick"

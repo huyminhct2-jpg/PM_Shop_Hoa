@@ -6788,13 +6788,14 @@ public sealed partial class DatabaseService
     string? diaChi = null,
     bool inKemThongTin = false,
     uint? hoaDonGocId = null,
-    string? maHoaDonGoc = null)
+    string? maHoaDonGoc = null,
+    DateTime? thoiGianBan = null)
     {
         Quyen.RequirePermission(Session.CurrentUser, PermissionKeys.SalesPayment, "Bạn không có quyền tạo hóa đơn bán hàng.");
         if (items.Count == 0)
             throw new InvalidOperationException("Giỏ hàng đang trống.");
 
-        var now = DateTime.Now;
+        var now = thoiGianBan ?? DateTime.Now;
 
         // ============================================================
         // 0. KIỂM TRA DỮ LIỆU ĐẦU VÀO (trước khi mở giao dịch)

@@ -33,7 +33,8 @@
     BorderBrush="#D8E5E0"
     BorderThickness="1"
     CornerRadius="8"
-    Padding="8,0"
+    Padding="6,0"
+    HorizontalAlignment="Stretch"
     VerticalAlignment="Stretch">
 
     <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,*"

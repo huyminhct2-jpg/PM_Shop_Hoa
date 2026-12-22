@@ -54,6 +54,8 @@ public sealed class SaleCartDraftState
     public string PhuongThucThanhToan { get; set; } = "TIEN_MAT";
     public decimal Subtotal { get; set; }
     public decimal TotalAmount { get; set; }
+    public DateTime ThoiGianBan { get; set; } = DateTime.Now;
+    public bool ThoiGianBanDaTuyChinh { get; set; }
 
     public uint? HoaDonGocBiHuyId { get; set; }
     public string? MaHoaDonGocBiHuy { get; set; }

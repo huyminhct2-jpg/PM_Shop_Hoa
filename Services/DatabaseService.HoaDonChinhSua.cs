@@ -117,7 +117,7 @@ public sealed partial class DatabaseService
             daCommit = true;
 
             if (state.Header.KhachHangId is uint khachHangSuaId && khachHangSuaId > 0)
-                await RecalculateDebtSnapshotsAsync(true, khachHangSuaId);
+                await RecalculateDebtSnapshotsAsync(true, khachHangSuaId, state.Now);
 
             return await GetHoaDonBanHangTheoMaAsync(state.Header.MaHoaDon)
                 ?? throw new InvalidOperationException(
@@ -148,9 +148,8 @@ public sealed partial class DatabaseService
         if (request.HoaDonId == 0)
             throw new InvalidOperationException("Thiếu mã hóa đơn cần chỉnh sửa.");
         if (string.IsNullOrWhiteSpace(request.LyDoSua))
-            request.LyDoSua = "Không cung cấp lý do";
-        else
-            request.LyDoSua = request.LyDoSua.Trim();
+            throw new InvalidOperationException("Vui lòng nhập lý do chỉnh sửa hóa đơn.");
+        request.LyDoSua = request.LyDoSua.Trim();
         if (request.Items is null || request.Items.Count == 0)
             throw new InvalidOperationException("Hóa đơn phải có ít nhất một sản phẩm.");
         if (request.Items.Any(item =>

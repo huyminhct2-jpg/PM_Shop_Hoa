@@ -340,14 +340,28 @@ public sealed partial class DatabaseService
             transaction);
         var movements = rows.ToDictionary(row => row.SanPhamId, row => row.BienDong);
 
-        if (oldQuantities.Any(item =>
-                !movements.TryGetValue(item.Key, out var movement) || movement != -item.Value)
-            || movements.Any(movement =>
-                !oldQuantities.ContainsKey(movement.Key) && movement.Value != 0))
+        var khongCoLichSuTonKhoNao = movements.Count == 0;
+
+        if (!khongCoLichSuTonKhoNao)
         {
-            throw new InvalidOperationException(
-                "Lịch sử tồn kho của hóa đơn không khớp với các chi tiết hiện tại. " +
-                "Để bảo vệ dữ liệu, hóa đơn này không thể sửa trực tiếp; hãy hủy theo quy trình hoặc lập hóa đơn điều chỉnh.");
+            foreach (var oldItem in oldQuantities)
+            {
+                if (!movements.TryGetValue(oldItem.Key, out var movement))
+                    continue;
+
+                if (movement != -oldItem.Value)
+                    throw new InvalidOperationException(
+                        "Lịch sử tồn kho của hóa đơn không khớp với các chi tiết hiện tại. " +
+                        "Để bảo vệ dữ liệu, hóa đơn này không thể sửa trực tiếp; hãy hủy theo quy trình hoặc lập hóa đơn điều chỉnh.");
+            }
+
+            if (movements.Any(movement =>
+                    !oldQuantities.ContainsKey(movement.Key) && movement.Value != 0))
+            {
+                throw new InvalidOperationException(
+                    "Lịch sử tồn kho của hóa đơn có sản phẩm không thuộc hóa đơn hiện tại. " +
+                    "Để bảo vệ dữ liệu, hóa đơn này không thể sửa trực tiếp.");
+            }
         }
     }
 
