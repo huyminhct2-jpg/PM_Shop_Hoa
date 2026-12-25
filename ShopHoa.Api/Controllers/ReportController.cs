@@ -114,27 +114,43 @@ public sealed class ReportController : ControllerBase
                 kh.ma_khach_hang AS MaKhachHang,
                 kh.ten_khach_hang AS TenKhachHang,
                 kh.so_dien_thoai AS SoDienThoai,
-                COALESCE(SUM(CASE WHEN hd.cong_no_da_ghi_nhan = 1 THEN hd.con_no ELSE 0 END), 0) AS TongNo,
+                CASE WHEN kh.co_du_lieu_kiotviet = 1 THEN COALESCE(kh.no_can_thu_hien_tai, 0)
+                     ELSE COALESCE(SUM(CASE WHEN hd.cong_no_da_ghi_nhan = 1 THEN hd.con_no ELSE 0 END), 0) END AS TongNo,
                 COUNT(hd.id) AS SoDonChuaThanhToan,
                 MAX(hd.thoi_gian_ban) AS NgayMuaGanNhat
             FROM khach_hang kh
             INNER JOIN hoa_don_ban_hang hd ON hd.khach_hang_id = kh.id
             WHERE hd.trang_thai_hoa_don = 'HOAN_THANH'
-              AND hd.con_no > 0
-              AND hd.cong_no_da_ghi_nhan = 1
               AND kh.trang_thai = 1
-            GROUP BY kh.id, kh.ma_khach_hang, kh.ten_khach_hang, kh.so_dien_thoai
+            GROUP BY kh.id, kh.ma_khach_hang, kh.ten_khach_hang, kh.so_dien_thoai,
+                     kh.co_du_lieu_kiotviet, kh.no_can_thu_hien_tai
+            HAVING TongNo > 0
             ORDER BY TongNo DESC
             LIMIT 50;
             """;
 
         var debtors = await conn.QueryAsync<dynamic>(sql);
-        var totalDebt = debtors.Sum(d => (decimal)d.TongNo);
+
+        const string totalSql = """
+            SELECT COALESCE(SUM(x.TongNo), 0) AS TongNo, COUNT(*) AS SoKhach
+            FROM (
+                SELECT kh.id,
+                       CASE WHEN kh.co_du_lieu_kiotviet = 1 THEN COALESCE(kh.no_can_thu_hien_tai, 0)
+                            ELSE COALESCE(SUM(CASE WHEN hd.cong_no_da_ghi_nhan = 1 THEN hd.con_no ELSE 0 END), 0) END AS TongNo
+                FROM khach_hang kh
+                INNER JOIN hoa_don_ban_hang hd ON hd.khach_hang_id = kh.id
+                WHERE hd.trang_thai_hoa_don = 'HOAN_THANH'
+                  AND kh.trang_thai = 1
+                GROUP BY kh.id, kh.co_du_lieu_kiotviet, kh.no_can_thu_hien_tai
+                HAVING TongNo > 0
+            ) x;
+            """;
+        var total = await conn.QueryFirstAsync<dynamic>(totalSql);
 
         return Ok(new
         {
-            TongNoToanBo = totalDebt,
-            SoKhachNo = debtors.Count(),
+            TongNoToanBo = (decimal)total.TongNo,
+            SoKhachNo = (int)(long)total.SoKhach,
             DanhSach = debtors
         });
     }
@@ -171,8 +187,17 @@ public sealed class ReportController : ControllerBase
 
         var transactions = (await conn.QueryAsync<dynamic>(sql, new { Start = start, End = end })).ToList();
 
-        var tongThu = transactions.Where(t => (string)t.Loai == "THU").Sum(t => (decimal)t.SoTien);
-        var tongChi = transactions.Where(t => (string)t.Loai == "CHI").Sum(t => (decimal)t.SoTien);
+        var totalsSql = $"""
+            SELECT
+                COALESCE(SUM(CASE WHEN {PhieuQuySql.LaThu} THEN pc.so_tien ELSE 0 END), 0) AS TongThu,
+                COALESCE(SUM(CASE WHEN {PhieuQuySql.LaChi} THEN pc.so_tien ELSE 0 END), 0) AS TongChi
+            FROM phieu_chi pc
+            WHERE pc.trang_thai = 'HOAN_THANH'
+              AND pc.thoi_gian_chi >= @Start AND pc.thoi_gian_chi <= @End;
+            """;
+        var totals = await conn.QueryFirstAsync<dynamic>(totalsSql, new { Start = start, End = end });
+        var tongThu = (decimal)totals.TongThu;
+        var tongChi = (decimal)totals.TongChi;
 
         return Ok(new
         {
