@@ -3459,7 +3459,7 @@
                                 <Border Grid.Column="0" Classes="statBox" Tag="lichsu"
                                   PointerPressed="OnCustomerSummaryPressed">
                                   <StackPanel>
-                                    <TextBlock Text="Tổng chi tiêu" FontSize="11" Foreground="#61736E" />
+                                    <TextBlock Text="Tổng bán" FontSize="11" Foreground="#61736E" />
                                     <TextBlock Text="{Binding Detail.TongTienDaMuaText}" FontSize="17"
                                       FontWeight="Bold" Foreground="#163F38" Margin="0,3,0,0" />
                                   </StackPanel>

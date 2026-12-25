@@ -3523,8 +3523,8 @@ public sealed partial class DatabaseService
 
         return (
             $"CASE WHEN {coSnapshot} THEN {noSnapshot} ELSE (CASE WHEN {coHoaDonNoiBo} THEN {tienNoiBo} WHEN (kh.co_du_lieu_kiotviet = 1 OR COALESCE(kh.no_can_thu_hien_tai, 0) <> 0) THEN (COALESCE(kh.no_can_thu_hien_tai, 0) + {tienNoiBo}) ELSE {tienNoiBo} END - COALESCE(kh.so_du_tra_truoc, 0)) END",
-            $"CASE WHEN {coSnapshot} THEN {tongBanSnapshot} WHEN (kh.co_du_lieu_kiotviet = 1 OR COALESCE(kh.tong_ban, 0) > 0) THEN (COALESCE(kh.tong_ban, 0) + {tienBanNoiBo}) ELSE {tienBanNoiBo} END",
-            $"CASE WHEN {coSnapshot} THEN {tongBanTruTraSnapshot} WHEN (kh.co_du_lieu_kiotviet = 1 OR COALESCE(kh.tong_ban_tru_tra_hang, 0) > 0) THEN (COALESCE(kh.tong_ban_tru_tra_hang, 0) + {tienBanTruTraNoiBo}) ELSE {tienBanTruTraNoiBo} END");
+            $"CASE WHEN {coSnapshot} THEN {tongBanSnapshot} WHEN {coHoaDonNoiBo} THEN {tienBanNoiBo} WHEN (kh.co_du_lieu_kiotviet = 1 OR COALESCE(kh.tong_ban, 0) > 0) THEN COALESCE(kh.tong_ban, 0) ELSE 0 END",
+            $"CASE WHEN {coSnapshot} THEN {tongBanTruTraSnapshot} WHEN {coHoaDonNoiBo} THEN {tienBanTruTraNoiBo} WHEN (kh.co_du_lieu_kiotviet = 1 OR COALESCE(kh.tong_ban_tru_tra_hang, 0) > 0) THEN COALESCE(kh.tong_ban_tru_tra_hang, 0) ELSE 0 END");
     }
 
     /// <summary>
