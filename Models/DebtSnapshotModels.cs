@@ -216,6 +216,17 @@ public sealed class SnapshotCongNo
 /// Một dòng lịch sử công nợ hợp nhất của khách hàng. Dòng này dùng chung cho
 /// hóa đơn, phiếu thu, hoàn tác, điều chỉnh và biến động tiền trả trước.
 /// </summary>
+/// <summary>Một dòng hàng hóa (chi tiết hóa đơn) hiển thị trong bảng công nợ dạng Excel.</summary>
+public sealed class DongHangCongNoRow
+{
+    public string TenHang { get; set; } = string.Empty;
+    public string DonViTinh { get; set; } = string.Empty;
+    public decimal SoLuong { get; set; }
+    public decimal DonGia { get; set; }
+    public decimal ThanhTien { get; set; }
+    public string GhiChu { get; set; } = string.Empty;
+}
+
 public sealed class LichSuCongNoKhachHangRow
 {
     public int DisplayIndex { get; set; }
@@ -236,6 +247,12 @@ public sealed class LichSuCongNoKhachHangRow
     public bool CoTheMoChiTiet { get; set; }
     public bool LaHoaDon { get; set; }
     public bool LaPhieuThu { get; set; }
+
+    /// <summary>Ghi chú của hóa đơn (hoa_don_ban_hang.ghi_chu).</summary>
+    public string GhiChuHoaDon { get; set; } = string.Empty;
+
+    /// <summary>Các dòng hàng hóa trên hóa đơn (chi_tiet_hoa_don_ban_hang).</summary>
+    public IReadOnlyList<DongHangCongNoRow> DongHang { get; set; } = Array.Empty<DongHangCongNoRow>();
 
     public string ThoiGianText => ThoiGian.ToString("dd/MM/yyyy HH:mm");
     public string TongTienHoaDonText => TongTienHoaDon > 0 ? $"{TongTienHoaDon:N0} đ" : "—";
@@ -269,6 +286,31 @@ public sealed class LichSuCongNoKhachHangRow
     public string TrangThaiHienThi => TrangThai.Equals("HUY", StringComparison.OrdinalIgnoreCase)
         ? "Đã hủy"
         : "Hoàn thành";
+}
+
+/// <summary>
+/// Một dòng hiển thị của bảng "Lịch sử công nợ và thanh toán" theo kiểu Excel:
+/// dòng tiêu đề hóa đơn, các dòng hàng hóa bên dưới và dòng phiếu thu.
+/// </summary>
+public sealed class CongNoExcelRow
+{
+    public int Stt { get; set; }
+    public int ThuTuGoc { get; set; }
+    public string NgayGio { get; set; } = string.Empty;
+    public string GhiChu { get; set; } = string.Empty;
+    public string DonViTinh { get; set; } = string.Empty;
+    public decimal SoTienDong { get; set; }
+    public decimal ThanhToan { get; set; }
+    public string GhiChuHoaDon { get; set; } = string.Empty;
+    public bool LaDongHoaDon { get; set; }
+    public bool LaDongHang { get; set; }
+    public bool LaPhieuThu { get; set; }
+    public bool CoTheMoChiTiet { get; set; }
+    public LichSuCongNoKhachHangRow? Nguon { get; set; }
+    public string SoTienDongText => SoTienDong != 0m ? FormatTien(SoTienDong) : string.Empty;
+    public string ThanhToanText => ThanhToan != 0m ? FormatTien(ThanhToan) : string.Empty;
+    private static string FormatTien(decimal value)
+        => $"{value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN"))} đ";
 }
 
 public sealed class LichSuCongNoKhachHangPage

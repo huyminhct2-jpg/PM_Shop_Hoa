@@ -1504,6 +1504,58 @@ public sealed partial class DatabaseService
             };
         }).ToList();
 
+        // Bổ sung dòng hàng hóa và ghi chú hóa đơn cho bảng công nợ dạng Excel.
+        var maHoaDonCanBoSung = rows
+            .Where(x => x.LaHoaDon && !string.IsNullOrWhiteSpace(x.MaGiaoDich))
+            .Select(x => x.MaGiaoDich)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        if (maHoaDonCanBoSung.Length > 0)
+        {
+            var chiTietHoaDons = (await connection.QueryAsync<CongNoExcelInvoiceLineRow>(
+                """
+                SELECT hd.ma_hoa_don AS MaHoaDon,
+                       COALESCE(hd.ghi_chu, '') AS GhiChuHoaDon,
+                       COALESCE(ct.ten_san_pham, '') AS TenSanPham,
+                       COALESCE(ct.don_vi_tinh, '') AS DonViTinh,
+                       COALESCE(ct.so_luong, 0) AS SoLuong,
+                       COALESCE(ct.don_gia, 0) AS DonGia,
+                       COALESCE(ct.thanh_tien, COALESCE(ct.so_luong, 0) * COALESCE(ct.don_gia, 0)) AS ThanhTien,
+                       COALESCE(ct.ghi_chu, '') AS GhiChu
+                FROM hoa_don_ban_hang hd
+                LEFT JOIN chi_tiet_hoa_don_ban_hang ct ON ct.hoa_don_id = hd.id
+                WHERE hd.ma_hoa_don IN @Codes
+                ORDER BY hd.ma_hoa_don, ct.id;
+                """,
+                new { Codes = maHoaDonCanBoSung })).AsList();
+
+            var dongTheoHoaDon = chiTietHoaDons
+                .GroupBy(x => x.MaHoaDon, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(x => x.Key, x => x.ToList(), StringComparer.OrdinalIgnoreCase);
+
+            foreach (var row in rows.Where(x => x.LaHoaDon))
+            {
+                if (!dongTheoHoaDon.TryGetValue(row.MaGiaoDich, out var chiTiet))
+                    continue;
+
+                row.GhiChuHoaDon = chiTiet
+                    .Select(x => x.GhiChuHoaDon?.Trim() ?? string.Empty)
+                    .FirstOrDefault(x => x.Length > 0) ?? string.Empty;
+                row.DongHang = chiTiet
+                    .Where(x => !string.IsNullOrWhiteSpace(x.TenSanPham))
+                    .Select(x => new DongHangCongNoRow
+                    {
+                        TenHang = x.TenSanPham.Trim(),
+                        DonViTinh = (x.DonViTinh ?? string.Empty).Trim(),
+                        SoLuong = x.SoLuong,
+                        DonGia = x.DonGia,
+                        ThanhTien = x.ThanhTien,
+                        GhiChu = (x.GhiChu ?? string.Empty).Trim()
+                    })
+                    .ToList();
+            }
+        }
+
         var summary = await GetDebtSnapshotSummaryAsync(true, customerId, tu, denKeTiep);
         summary.TongSoGiaoDich = unfilteredTotalCount;
 
@@ -1643,6 +1695,18 @@ public sealed partial class DatabaseService
         {
             await RecalculateDebtSnapshotsAsync(true, customerId, null);
         }
+    }
+
+    private sealed class CongNoExcelInvoiceLineRow
+    {
+        public string MaHoaDon { get; set; } = string.Empty;
+        public string GhiChuHoaDon { get; set; } = string.Empty;
+        public string TenSanPham { get; set; } = string.Empty;
+        public string DonViTinh { get; set; } = string.Empty;
+        public decimal SoLuong { get; set; }
+        public decimal DonGia { get; set; }
+        public decimal ThanhTien { get; set; }
+        public string GhiChu { get; set; } = string.Empty;
     }
 
     private sealed class TimelineQueryRow

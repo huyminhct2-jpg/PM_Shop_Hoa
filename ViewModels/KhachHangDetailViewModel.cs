@@ -85,6 +85,20 @@ public sealed partial class KhachHangDetailViewModel : ObservableObject
 
     public ObservableCollection<LichSuCongNoKhachHangRow> TimelineRows { get; } = new();
 
+    /// <summary>Bảng công nợ dạng Excel: dòng hóa đơn, dòng hàng hóa bên dưới và dòng phiếu thu.</summary>
+    public ObservableCollection<CongNoExcelRow> CongNoExcelRows { get; } = new();
+
+    private readonly List<CongNoExcelRow> _tatCaDongExcel = new();
+    private readonly HashSet<CongNoExcelRow> _dongExcelBiAn = new();
+
+    public bool CoDongDaXoa => _dongExcelBiAn.Count > 0;
+
+    public string NutKhoiPhucDongText => $"Hiện lại {_dongExcelBiAn.Count} dòng đã xóa";
+
+    public string ExcelDongDaXoaText => _dongExcelBiAn.Count > 0
+        ? $"Đã ẩn {_dongExcelBiAn.Count} dòng khỏi giao diện (dữ liệu chưa bị xóa)."
+        : string.Empty;
+
     public bool HasTimelineRows => TimelineRows.Count > 0;
 
     public bool HasSnapshotCongNo => SnapshotCongNos.Count > 0;
@@ -310,6 +324,7 @@ public sealed partial class KhachHangDetailViewModel : ObservableObject
         }
 
         SnapshotTongHop = summary;
+        DungBangCongNoExcel();
         OnPropertyChanged(nameof(HasTimelineRows));
         OnPropertyChanged(nameof(SnapshotPage));
         OnPropertyChanged(nameof(SnapshotPageSize));
@@ -328,6 +343,142 @@ public sealed partial class KhachHangDetailViewModel : ObservableObject
         OnPropertyChanged(nameof(NguonCongNoText));
         OnPropertyChanged(nameof(CongNoDuong));
         OnPropertyChanged(nameof(TongTienDaMuaLabelText));
+    }
+
+    /// <summary>
+    /// Dựng lại bảng công nợ dạng Excel từ danh sách giao dịch của trang hiện tại:
+    /// mỗi hóa đơn thành một dòng tiêu đề + các dòng hàng hóa, phiếu thu là một dòng.
+    /// </summary>
+    private void DungBangCongNoExcel()
+    {
+        _tatCaDongExcel.Clear();
+        _dongExcelBiAn.Clear();
+
+        var stt = 0;
+        foreach (var row in TimelineRows)
+        {
+            var ngayGio = row.ThoiGian.ToString("dd/MM/yyyy HH:mm");
+            if (row.LaHoaDon)
+            {
+                var nhanHoaDon = string.IsNullOrWhiteSpace(row.MaGiaoDich)
+                    ? "Hóa đơn"
+                    : $"Hóa đơn {row.MaGiaoDich}";
+                var ghiChuHd = string.IsNullOrWhiteSpace(row.GhiChuHoaDon)
+                    ? string.Empty
+                    : row.GhiChuHoaDon.Trim();
+                if (ghiChuHd.Length == 0
+                    && !string.IsNullOrWhiteSpace(row.NoiDung)
+                    && !row.NoiDung.Equals("Bán hàng", StringComparison.OrdinalIgnoreCase)
+                    && !row.NoiDung.Equals("Phiếu nhập", StringComparison.OrdinalIgnoreCase))
+                {
+                    ghiChuHd = row.NoiDung.Trim();
+                }
+
+                _tatCaDongExcel.Add(new CongNoExcelRow
+                {
+                    ThuTuGoc = ++stt,
+                    NgayGio = ngayGio,
+                    GhiChu = nhanHoaDon,
+                    SoTienDong = row.NoPhatSinh > 0m ? row.NoPhatSinh : row.TongTienHoaDon,
+                    ThanhToan = row.SoTienThanhToan,
+                    GhiChuHoaDon = ghiChuHd,
+                    LaDongHoaDon = true,
+                    CoTheMoChiTiet = row.CoTheMoChiTiet,
+                    Nguon = row
+                });
+
+                foreach (var hang in row.DongHang)
+                {
+                    if (hang is null)
+                        continue;
+                    var tenHang = string.IsNullOrWhiteSpace(hang.TenHang) ? "Hàng hóa" : hang.TenHang.Trim();
+                    if (!string.IsNullOrWhiteSpace(hang.GhiChu))
+                        tenHang += " — " + hang.GhiChu.Trim();
+
+                    _tatCaDongExcel.Add(new CongNoExcelRow
+                    {
+                        ThuTuGoc = ++stt,
+                        NgayGio = ngayGio,
+                        GhiChu = tenHang,
+                        DonViTinh = hang.DonViTinh,
+                        SoTienDong = hang.ThanhTien,
+                        LaDongHang = true,
+                        CoTheMoChiTiet = row.CoTheMoChiTiet,
+                        Nguon = row
+                    });
+                }
+
+                continue;
+            }
+
+            var nhanPhieu = row.LaPhieuThu
+                ? (string.IsNullOrWhiteSpace(row.MaGiaoDich) ? "Phiếu thu" : $"Phiếu thu {row.MaGiaoDich}")
+                : string.Empty;
+            var ghiChu = nhanPhieu;
+            if (!string.IsNullOrWhiteSpace(row.NoiDung)
+                && !row.NoiDung.Equals(nhanPhieu, StringComparison.OrdinalIgnoreCase))
+            {
+                ghiChu = ghiChu.Length == 0 ? row.NoiDung.Trim() : ghiChu + " • " + row.NoiDung.Trim();
+            }
+
+            _tatCaDongExcel.Add(new CongNoExcelRow
+            {
+                ThuTuGoc = ++stt,
+                NgayGio = ngayGio,
+                GhiChu = ghiChu,
+                ThanhToan = row.SoTienThanhToan,
+                LaPhieuThu = true,
+                CoTheMoChiTiet = row.CoTheMoChiTiet,
+                Nguon = row
+            });
+        }
+
+        VeLaiBangCongNoExcel();
+    }
+
+    /// <summary>Vẽ lại các dòng đang hiện (bỏ qua các dòng người dùng đã xóa khỏi giao diện).</summary>
+    private void VeLaiBangCongNoExcel()
+    {
+        CongNoExcelRows.Clear();
+        var stt = 0;
+        foreach (var dong in _tatCaDongExcel)
+        {
+            if (_dongExcelBiAn.Contains(dong))
+                continue;
+            dong.Stt = ++stt;
+            CongNoExcelRows.Add(dong);
+        }
+
+        OnPropertyChanged(nameof(CoDongDaXoa));
+        OnPropertyChanged(nameof(NutKhoiPhucDongText));
+        OnPropertyChanged(nameof(ExcelDongDaXoaText));
+    }
+
+    /// <summary>Xóa các dòng đang được tô khỏi giao diện (chỉ ẩn, không xóa dữ liệu trong database).</summary>
+    public int XoaCacDongDaChon(IEnumerable<CongNoExcelRow> rows)
+    {
+        var soXoa = 0;
+        foreach (var row in rows)
+        {
+            if (row is null || !_tatCaDongExcel.Contains(row) || !_dongExcelBiAn.Add(row))
+                continue;
+            soXoa++;
+        }
+
+        if (soXoa > 0)
+            VeLaiBangCongNoExcel();
+        return soXoa;
+    }
+
+    /// <summary>Hiện lại toàn bộ dòng đã xóa khỏi giao diện.</summary>
+    public int KhoiPhucCacDongDaXoa()
+    {
+        if (_dongExcelBiAn.Count == 0)
+            return 0;
+        var soKhoiPhuc = _dongExcelBiAn.Count;
+        _dongExcelBiAn.Clear();
+        VeLaiBangCongNoExcel();
+        return soKhoiPhuc;
     }
 
     public void NapLichSuTraTruoc(IReadOnlyList<LichSuTraTruocItem> items)

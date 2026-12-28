@@ -489,6 +489,77 @@ public partial class MainWindow : Window
         await viewModel.DoiKichThuocTrangCongNoKhachHangAsync(pageSize);
     }
 
+    /// <summary>Nút "Tô tất cả": chọn toàn bộ dòng đang hiển thị trong bảng công nợ dạng Excel.</summary>
+    private void OnCustomerDebtExcelChonTatCa(object? sender, RoutedEventArgs e)
+    {
+        if (TimBangCongNoExcel(sender) is { } grid)
+            grid.SelectAll();
+    }
+
+    /// <summary>Nút "Xóa hàng đã tô": ẩn các dòng đang chọn khỏi giao diện (không xóa dữ liệu).</summary>
+    private void OnCustomerDebtExcelXoaDongDaChon(object? sender, RoutedEventArgs e)
+        => XoaDongCongNoExcelDangChon(sender);
+
+    private void OnCustomerDebtExcelKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Delete)
+            return;
+        XoaDongCongNoExcelDangChon(sender);
+        e.Handled = true;
+    }
+
+    /// <summary>Nút "Hiện lại N dòng đã xóa".</summary>
+    private void OnCustomerDebtExcelKhoiPhuc(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control control
+            && control.DataContext is KhachHangRowViewModel { Detail: not null } hang)
+        {
+            hang.Detail.KhoiPhucCacDongDaXoa();
+        }
+    }
+
+    private void XoaDongCongNoExcelDangChon(object? sender)
+    {
+        if (sender is not Control control
+            || control.DataContext is not KhachHangRowViewModel { Detail: not null } hang
+            || TimBangCongNoExcel(sender) is not { } grid)
+        {
+            return;
+        }
+
+        var dangChon = grid.SelectedItems.OfType<CongNoExcelRow>().ToList();
+        if (dangChon.Count == 0)
+        {
+            if (DataContext is MainWindowViewModel vm)
+                vm.StatusMessage = "Hãy tô dòng cần xóa trước (bấm vào dòng, giữ Ctrl/Shift để chọn nhiều dòng).";
+            return;
+        }
+
+        hang.Detail.XoaCacDongDaChon(dangChon);
+    }
+
+    private void OnCustomerDebtExcelDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is not DataGrid grid
+            || grid.SelectedItem is not CongNoExcelRow { Nguon: { } nguon, CoTheMoChiTiet: true }
+            || DataContext is not MainWindowViewModel viewModel)
+        {
+            return;
+        }
+
+        viewModel.XemChiTietTimelineKhachHangCommand.Execute(nguon);
+    }
+
+    private static DataGrid? TimBangCongNoExcel(object? sender)
+    {
+        if (sender is not Control control)
+            return null;
+
+        var vung = control.FindAncestorOfType<StackPanel>();
+        return vung?.GetVisualDescendants().OfType<DataGrid>()
+            .FirstOrDefault(g => string.Equals(g.Tag as string, "CongNoExcel", StringComparison.Ordinal));
+    }
+
     /// <summary>
     /// Đi từ phần tử được bấm lên trên để tìm dòng khách hàng chứa nó.
     /// Báo thêm nếu phần tử nằm bên trong vùng chi tiết đã mở.

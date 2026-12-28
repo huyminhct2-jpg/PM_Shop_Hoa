@@ -4128,89 +4128,132 @@
                                   </Border>
                                 </StackPanel>
 
-                                <Border Background="White" CornerRadius="6" BorderBrush="#E5E7EB" BorderThickness="1"
+                                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                                  <Button Content="Tô tất cả" Padding="9,5" CornerRadius="7" FontSize="11.5"
+                                    Background="White" Foreground="#344B45" BorderBrush="#D5E3DF" BorderThickness="1" Cursor="Hand"
+                                    ToolTip.Tip="Tô toàn bộ dòng đang hiển thị trong bảng"
+                                    Click="OnCustomerDebtExcelChonTatCa" />
+                                  <Button Content="✕ Xóa hàng đã tô" Padding="9,5" CornerRadius="7" FontSize="11.5"
+                                    Background="White" Foreground="#B42318" BorderBrush="#F1C7C3" BorderThickness="1" Cursor="Hand"
+                                    ToolTip.Tip="Ẩn các dòng đang tô khỏi giao diện (chưa xóa dữ liệu)"
+                                    Click="OnCustomerDebtExcelXoaDongDaChon" />
+                                  <Button Content="{Binding Detail.NutKhoiPhucDongText}" Padding="9,5" CornerRadius="7" FontSize="11.5"
+                                    Background="#F3F8F6" Foreground="#163F38" BorderBrush="#CFE1DB" BorderThickness="1" Cursor="Hand"
+                                    IsVisible="{Binding Detail.CoDongDaXoa}"
+                                    ToolTip.Tip="Hiện lại các dòng đã xóa khỏi giao diện"
+                                    Click="OnCustomerDebtExcelKhoiPhuc" />
+                                  <TextBlock Text="{Binding Detail.ExcelDongDaXoaText}" FontSize="11.5" Foreground="#B54708"
+                                    VerticalAlignment="Center" IsVisible="{Binding Detail.CoDongDaXoa}" />
+                                </StackPanel>
+                                <TextBlock Text="Bấm dòng để tô (giữ Ctrl/Shift chọn nhiều dòng), bấm Delete hoặc nút Xóa hàng để ẩn khỏi giao diện; nhấp đúp mở chứng từ."
+                                  FontSize="11" Foreground="#889893" TextWrapping="Wrap" Margin="0,0,0,2" />
+
+                                <Border Background="White" CornerRadius="6" BorderBrush="#C9D6D1" BorderThickness="1"
                                   Padding="0" IsVisible="{Binding Detail.HasTimelineRows}">
-                                  <DataGrid ItemsSource="{Binding Detail.TimelineRows}"
+                                  <DataGrid ItemsSource="{Binding Detail.CongNoExcelRows}"
+                                    Tag="CongNoExcel"
                                     AutoGenerateColumns="False" IsReadOnly="True"
-                                    CanUserResizeColumns="True" GridLinesVisibility="Horizontal"
-                                    HorizontalGridLinesBrush="#F1F5F9"
+                                    SelectionMode="Extended"
+                                    CanUserResizeColumns="True" CanUserSortColumns="False" CanUserReorderColumns="False"
+                                    GridLinesVisibility="All"
+                                    HorizontalGridLinesBrush="#DCE5E1" VerticalGridLinesBrush="#DCE5E1"
                                     RowBackground="White"
-                                    RowHeight="34" BorderThickness="0" MaxHeight="760" VerticalAlignment="Top" FontSize="12.5"
-                                    HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                    RowHeight="32" BorderThickness="0" MaxHeight="760" VerticalAlignment="Top" FontSize="12.5"
+                                    HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                    KeyDown="OnCustomerDebtExcelKeyDown"
+                                    DoubleTapped="OnCustomerDebtExcelDoubleTapped">
                                     <DataGrid.Styles>
                                       <Style Selector="DataGridColumnHeader">
-                                        <Setter Property="Background" Value="#F4F6F8" />
-                                        <Setter Property="Foreground" Value="#1F2937" />
+                                        <Setter Property="Background" Value="#EAF1EF" />
+                                        <Setter Property="Foreground" Value="#163F38" />
                                         <Setter Property="FontWeight" Value="SemiBold" />
                                         <Setter Property="FontSize" Value="12" />
-                                        <Setter Property="Padding" Value="12,8" />
-                                        <Setter Property="BorderBrush" Value="#E5E7EB" />
-                                        <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                        <Setter Property="Padding" Value="8,6" />
+                                        <Setter Property="BorderBrush" Value="#C9D6D1" />
+                                        <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                      </Style>
+                                      <Style Selector="DataGridRow">
+                                        <Setter Property="MinHeight" Value="32" />
                                       </Style>
                                       <Style Selector="DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
-                                        <Setter Property="Fill" Value="#F8FAFC" />
+                                        <Setter Property="Fill" Value="#F4FAF8" />
                                       </Style>
                                       <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
-                                        <Setter Property="Fill" Value="#EFF6FF" />
+                                        <Setter Property="Fill" Value="#CFE7F3" />
                                       </Style>
                                     </DataGrid.Styles>
                                     <DataGrid.Columns>
-                                      <DataGridTemplateColumn Header="Mã phiếu" Width="180">
+                                      <DataGridTemplateColumn Header="#" Width="46">
                                         <DataGridTemplateColumn.CellTemplate>
-                                          <DataTemplate x:DataType="models:LichSuCongNoKhachHangRow">
-                                            <Button Content="{Binding MaGiaoDich}" FontSize="12.5" FontWeight="Medium"
-                                              Background="Transparent" BorderThickness="0" Padding="12,4"
-                                              HorizontalAlignment="Left" VerticalAlignment="Center"
-                                              Cursor="Hand"
-                                              IsEnabled="{Binding CoTheMoChiTiet}"
-                                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).XemChiTietTimelineKhachHangCommand}"
-                                              CommandParameter="{Binding}">
-                                              <Button.Styles>
-                                                <Style Selector="Button">
-                                                  <Setter Property="Foreground" Value="#1D70D6" />
+                                          <DataTemplate x:DataType="models:CongNoExcelRow">
+                                            <TextBlock Text="{Binding Stt}" FontSize="11.5" Foreground="#889893"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                          </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                      </DataGridTemplateColumn>
+                                      <DataGridTemplateColumn Header="Ngày giờ" Width="140">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                          <DataTemplate x:DataType="models:CongNoExcelRow">
+                                            <TextBlock Text="{Binding NgayGio}" FontSize="12.5" Foreground="#334155"
+                                              VerticalAlignment="Center" Margin="8,0" />
+                                          </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                      </DataGridTemplateColumn>
+                                      <DataGridTemplateColumn Header="Ghi chú" Width="*" MinWidth="300">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                          <DataTemplate x:DataType="models:CongNoExcelRow">
+                                            <TextBlock Text="{Binding GhiChu}" FontSize="12.5"
+                                              VerticalAlignment="Center" Margin="8,0"
+                                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GhiChu}"
+                                              Classes.dongHoaDon="{Binding LaDongHoaDon}"
+                                              Classes.dongHang="{Binding LaDongHang}">
+                                              <TextBlock.Styles>
+                                                <Style Selector="TextBlock">
+                                                  <Setter Property="Foreground" Value="#1F2937" />
                                                 </Style>
-                                                <Style Selector="Button:pointerover /template/ ContentPresenter">
-                                                  <Setter Property="Background" Value="Transparent" />
-                                                  <Setter Property="Foreground" Value="#1558B0" />
+                                                <Style Selector="TextBlock.dongHoaDon">
+                                                  <Setter Property="FontWeight" Value="SemiBold" />
+                                                  <Setter Property="Foreground" Value="#163F38" />
                                                 </Style>
-                                                <Style Selector="Button:disabled /template/ ContentPresenter">
-                                                  <Setter Property="Background" Value="Transparent" />
-                                                  <Setter Property="Foreground" Value="#334155" />
+                                                <Style Selector="TextBlock.dongHang">
+                                                  <Setter Property="Foreground" Value="#475569" />
+                                                  <Setter Property="Margin" Value="22,0,8,0" />
                                                 </Style>
-                                              </Button.Styles>
-                                            </Button>
+                                              </TextBlock.Styles>
+                                            </TextBlock>
                                           </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                       </DataGridTemplateColumn>
-                                      <DataGridTemplateColumn Header="Thời gian" Width="180">
+                                      <DataGridTemplateColumn Header="ĐVT" Width="64">
                                         <DataGridTemplateColumn.CellTemplate>
-                                          <DataTemplate x:DataType="models:LichSuCongNoKhachHangRow">
-                                            <TextBlock Text="{Binding ThoiGianText}" FontSize="12.5"
-                                              Foreground="#334155" VerticalAlignment="Center" Margin="12,0" />
+                                          <DataTemplate x:DataType="models:CongNoExcelRow">
+                                            <TextBlock Text="{Binding DonViTinh}" FontSize="12.5" Foreground="#475569"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
                                           </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                       </DataGridTemplateColumn>
-                                      <DataGridTemplateColumn Header="Loại" Width="*">
+                                      <DataGridTemplateColumn Header="Số tiền dòng" Width="130">
                                         <DataGridTemplateColumn.CellTemplate>
-                                          <DataTemplate x:DataType="models:LichSuCongNoKhachHangRow">
-                                            <TextBlock Text="{Binding LoaiHienThiKiot}" FontSize="12.5"
-                                              Foreground="#334155" VerticalAlignment="Center" Margin="12,0" />
+                                          <DataTemplate x:DataType="models:CongNoExcelRow">
+                                            <TextBlock Text="{Binding SoTienDongText}" FontSize="12.5"
+                                              Foreground="#1F2937" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0" />
                                           </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                       </DataGridTemplateColumn>
-                                      <DataGridTemplateColumn Header="Hóa đơn" Width="145">
+                                      <DataGridTemplateColumn Header="Thanh toán" Width="130">
                                         <DataGridTemplateColumn.CellTemplate>
-                                          <DataTemplate x:DataType="models:LichSuCongNoKhachHangRow">
-                                            <TextBlock Text="{Binding GiaTriText}" FontSize="12.5"
-                                              Foreground="#1F2937" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0" />
+                                          <DataTemplate x:DataType="models:CongNoExcelRow">
+                                            <TextBlock Text="{Binding ThanhToanText}" FontSize="12.5"
+                                              Foreground="#027A48" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8,0" />
                                           </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                       </DataGridTemplateColumn>
-                                      <DataGridTemplateColumn Header="Nợ hiện tại" Width="150">
+                                      <DataGridTemplateColumn Header="Ghi chú hóa đơn" Width="220">
                                         <DataGridTemplateColumn.CellTemplate>
-                                          <DataTemplate x:DataType="models:LichSuCongNoKhachHangRow">
-                                            <TextBlock Text="{Binding DuNoKhachHangText}" FontSize="12.5"
-                                              Foreground="#1F2937" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0" />
+                                          <DataTemplate x:DataType="models:CongNoExcelRow">
+                                            <TextBlock Text="{Binding GhiChuHoaDon}" FontSize="12.5"
+                                              Foreground="#61736E" VerticalAlignment="Center" Margin="8,0"
+                                              TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GhiChuHoaDon}" />
                                           </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                       </DataGridTemplateColumn>
