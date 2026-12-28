@@ -173,48 +173,6 @@
 
 </StackPanel>
 
-                    <!-- Giới tính + Ngày sinh + Email -->
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16">
-                        <StackPanel>
-                            <TextBlock Classes="label" Text="Giới tính"/>
-                            <ComboBox Classes="input" Name="GioiTinhBox">
-                                <ComboBoxItem Content="Chưa có"/>
-                                <ComboBoxItem Content="Nam"/>
-                                <ComboBoxItem Content="Nữ"/>
-                                <ComboBoxItem Content="Khác"/>
-                            </ComboBox>
-                        </StackPanel>
-
-                       <StackPanel Grid.Column="1">
-                            <TextBlock Classes="label" Text="Ngày sinh"/>
-                            <controls:DateEntryBox x:Name="NgaySinhBox"
-                                                   HorizontalAlignment="Stretch"
-                                                   ToolTip.Tip="Nhập ngày sinh (dd/MM/yyyy) hoặc bấm 📅 để chọn"/>
-                            <TextBlock Classes="hint" Text="Nhập dd/MM/yyyy hoặc bấm 📅 để chọn lịch"/>
-                        </StackPanel>
-                        <!-- Ô Email chia thành 2 phần: Tên email và phần đuôi domain -->
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Classes="label" Text="Email"/>
-                            <Grid ColumnDefinitions="*, Auto">
-                                <!-- Ô nhập tên tài khoản email trước -->
-                                <TextBox Grid.Column="0"
-                                        Classes="input" 
-                                        Name="EmailUserBox"
-                                        Watermark="nguyenvana"
-                                        TextChanged="OnEmailUserTextChanged"/>
-                                
-                                <!-- Ô phía sau hiển thị phần đuôi @gmail.com mờ (có thể sửa) -->
-                                <TextBox Grid.Column="1"
-                                        Classes="input"
-                                        Name="EmailDomainBox"
-                                        Text="@gmail.com"
-                                        Width="130"
-                                        Margin="4,0,0,0"/>
-                            </Grid>
-                            <TextBlock Classes="hint" Text="Nhập tên tài khoản, phần đuôi có thể tùy chỉnh"/>
-                        </StackPanel>
-                    </Grid>
-
                     <!-- Nhóm khách hàng -->
                     <StackPanel>
                         <TextBlock Classes="label" Text="Nhóm khách hàng"/>

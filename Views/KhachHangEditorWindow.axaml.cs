@@ -54,24 +54,6 @@ public partial class KhachHangEditorWindow : Window
         // Gán dữ liệu trước khi dựng giao diện để các binding đọc đúng giá trị
         InitializeComponent();
 
-        // ===== HIỂN THỊ EMAIL CŨ LÊN GIAO DIỆN =====
-        var emailUserBox = this.FindControl<TextBox>("EmailUserBox");
-        var emailDomainBox = this.FindControl<TextBox>("EmailDomainBox");
-
-        if (!string.IsNullOrWhiteSpace(Customer.Email))
-        {
-            var parts = Customer.Email.Split('@');
-            if (parts.Length == 2)
-            {
-                if (emailUserBox is not null) emailUserBox.Text = parts[0];
-                if (emailDomainBox is not null) emailDomainBox.Text = "@" + parts[1];
-            }
-            else
-            {
-                if (emailUserBox is not null) emailUserBox.Text = Customer.Email;
-            }
-        }
-
         // ===== Tách số điện thoại khi sửa =====
         if (!string.IsNullOrWhiteSpace(Customer.SoDienThoai))
         {
@@ -113,12 +95,6 @@ public partial class KhachHangEditorWindow : Window
         }
 
         Closed += (_, _) => _daDongForm = true;
-
-        ChonGioiTinh(Customer.GioiTinh);
-
-        NgaySinhBox.MinDate = new DateTime(1900, 1, 1);
-        NgaySinhBox.MaxDate = DateTime.Today;
-        NgaySinhBox.Value = Customer.NgaySinh;
 
         // ===== Gán tên khách hàng vào ô nhập (nếu có dữ liệu cũ) =====
         var tenBox = this.FindControl<TextBox>("TenKhachHangBox");
@@ -171,41 +147,6 @@ public partial class KhachHangEditorWindow : Window
         };
     }
 
-    /// <summary>
-    /// Đồng bộ giới tính của khách hàng vào ComboBox.
-    /// "Chưa có" = không nhập, "Nam" = Nam, "Nữ" = Nữ, "Khác" = Khác.
-    /// </summary>
-    private void ChonGioiTinh(string? gioiTinh)
-    {
-        var gioiTinhBox = this.FindControl<ComboBox>("GioiTinhBox");
-
-        if (gioiTinhBox is null)
-            return;
-
-        var value = gioiTinh?.Trim();
-
-        var index = value?.ToLowerInvariant() switch
-        {
-            "nam" => 1,
-            "nữ" or "nu" or "nữ " => 2,
-            "khác" or "khac" => 3,
-            _ => 0
-        };
-
-        gioiTinhBox.SelectedIndex = index;
-    }
-
-    private string LayGioiTinh()
-    {
-        var gioiTinhBox = this.FindControl<ComboBox>("GioiTinhBox");
-
-        var content = (gioiTinhBox?.SelectedItem as ComboBoxItem)?.Content?.ToString();
-
-        return content == "Chưa có" || string.IsNullOrWhiteSpace(content)
-            ? ""
-            : content;
-    }
-
     private void HienLoi(string message)
     {
         var loiMessage = this.FindControl<TextBlock>("LoiMessageTextBlock");
@@ -243,59 +184,6 @@ public partial class KhachHangEditorWindow : Window
         Customer.SoDienThoai = danhSach.Count > 0 ? string.Join(" - ", danhSach) : null;
 
         // ==============================
-        // XỬ LÝ EMAIL (Từ 2 ô: EmailUserBox & EmailDomainBox)
-        // ==============================
-        var emailUserBox = this.FindControl<TextBox>("EmailUserBox");
-        var emailDomainBox = this.FindControl<TextBox>("EmailDomainBox");
-
-        var userText = emailUserBox?.Text?.Trim() ?? "";
-        var domainText = emailDomainBox?.Text?.Trim() ?? "@gmail.com";
-
-        if (!string.IsNullOrWhiteSpace(userText))
-        {
-            if (!domainText.StartsWith("@")) domainText = "@" + domainText;
-            Customer.Email = userText + domainText;
-        }
-        else
-        {
-            Customer.Email = null;
-        }
-
-        // ==============================
-        // NGÀY SINH
-        // ==============================
-        if (NgaySinhBox.HasError)
-        {
-            HienLoi(NgaySinhBox.ErrorMessage ?? "Ngày sinh không hợp lệ.");
-            NgaySinhBox.FocusInput();
-            return;
-        }
-
-        if (NgaySinhBox.Value is { } ngaySinh)
-        {
-            var ngaySinhDate = ngaySinh.Date;
-            if (ngaySinhDate < new DateTime(1900, 1, 1))
-            {
-                HienLoi("Năm sinh phải từ năm 1900 trở đi.");
-                NgaySinhBox.FocusInput();
-                return;
-            }
-
-            if (ngaySinhDate > DateTime.Today)
-            {
-                HienLoi("Ngày sinh không thể lớn hơn ngày hôm nay.");
-                NgaySinhBox.FocusInput();
-                return;
-            }
-
-            Customer.NgaySinh = ngaySinhDate;
-        }
-        else
-        {
-            Customer.NgaySinh = null;
-        }
-
-        // ==============================
         // CÁC TRƯỜNG THÔNG TIN KHÁC
         // ==============================
         Customer.DiaChi = Customer.DiaChi?.Trim();
@@ -307,7 +195,6 @@ public partial class KhachHangEditorWindow : Window
         Customer.TenCongTy = Customer.TenCongTy?.Trim();
         Customer.DiaChiXuatHoaDon = Customer.DiaChiXuatHoaDon?.Trim();
         Customer.GhiChu = Customer.GhiChu?.Trim();
-        Customer.GioiTinh = LayGioiTinh();
         Customer.NhomKhachHangId = NhomKhachHangDaChon?.Id;
 
         // ==============================
@@ -353,16 +240,6 @@ public partial class KhachHangEditorWindow : Window
         }
 
         // ==============================
-        // KIỂM TRA ĐỊNH DẠNG EMAIL
-        // ==============================
-        if (!string.IsNullOrWhiteSpace(Customer.Email) &&
-            !Customer.Email.Contains("@"))
-        {
-            HienLoi("Email không hợp lệ.");
-            return;
-        }
-
-        // ==============================
         // LƯU DỮ LIỆU
         // ==============================
         if (_daDongForm)
@@ -405,26 +282,6 @@ public partial class KhachHangEditorWindow : Window
         }
     }
 
-    private void OnEmailLostFocus(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not TextBox textBox) return;
-
-        var text = textBox.Text?.Trim() ?? "";
-
-        // Nếu người dùng xóa hết thì trả về @gmail.com
-        if (string.IsNullOrWhiteSpace(text) || text == "@")
-        {
-            textBox.Text = "@gmail.com";
-            return;
-        }
-
-        // Nếu chưa có @ thì thêm @gmail.com
-        if (!text.Contains('@'))
-        {
-            textBox.Text = text + "@gmail.com";
-        }
-    }
-
     private void OnLoaiDiaChiChanged(object? sender, RoutedEventArgs e)
     {
         var panel = this.FindControl<StackPanel>("PanelQuanHuyen");
@@ -436,25 +293,6 @@ public partial class KhachHangEditorWindow : Window
         // Khi chuyển về địa chỉ mới thì xóa giá trị Quận/Huyện
         if (!isDiaChiCu)
             Customer.QuanHuyen = null;
-    }
-
-    private void OnEmailUserTextChanged(object? sender, TextChangedEventArgs e)
-    {
-        // Nếu người dùng lỡ gõ luôn ký tự '@' ở ô tên, tự động tách phần sau sang ô domain
-        if (sender is not TextBox userBox) return;
-        var text = userBox.Text ?? "";
-        if (text.Contains('@'))
-        {
-            var parts = text.Split('@', 2);
-            userBox.Text = parts[0];
-            userBox.CaretIndex = userBox.Text.Length;
-
-            var domainBox = this.FindControl<TextBox>("EmailDomainBox");
-            if (domainBox is not null)
-            {
-                domainBox.Text = "@" + parts[1];
-            }
-        }
     }
 
     // Khi đang gõ: Tự động cập nhật số lượng dạng X/10 tăng giảm theo ý muốn
