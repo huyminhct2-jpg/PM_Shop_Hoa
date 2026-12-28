@@ -476,15 +476,9 @@
                                FontSize="13"
                                Margin="0,13,0,2"/>
 
-                    <ComboBox SelectedValue="{Binding SslMode}"
-                              SelectedValueBinding="{Binding}"
-                              MinHeight="46">
-
-                        <ComboBoxItem Content="None"/>
-                        <ComboBoxItem Content="Preferred"/>
-                        <ComboBoxItem Content="Required"/>
-
-                    </ComboBox>
+                    <ComboBox ItemsSource="{Binding SslModes}"
+                              SelectedItem="{Binding SslMode, Mode=TwoWay}"
+                              MinHeight="46"/>
 
 
                     <!-- STATUS -->

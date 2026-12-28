@@ -29,6 +29,8 @@ public partial class DatabaseSettingsViewModel : ObservableObject
     [ObservableProperty]
     private string sslMode = "None";
 
+    public string[] SslModes { get; } = ["None", "Preferred", "Required"];
+
     [ObservableProperty]
     private string apiUrl = "http://localhost:5000";
 
@@ -76,9 +78,7 @@ public partial class DatabaseSettingsViewModel : ObservableObject
             Database = Database.Trim(),
             User = User.Trim(),
             Password = Password,
-            SslMode = string.IsNullOrWhiteSpace(SslMode)
-                ? "None"
-                : SslMode,
+            SslMode = SslModes.Contains(SslMode) ? SslMode : "None",
             ApiUrl = string.IsNullOrWhiteSpace(ApiUrl) ? "http://localhost:5000" : ApiUrl.Trim(),
             UseApi = UseApi
         };

@@ -35,12 +35,22 @@ public sealed class DatabaseConfigService
                 json,
                 JsonOptions);
 
-            return config ?? LoadFromAppSettings();
+            return Normalize(config ?? LoadFromAppSettings());
         }
         catch
         {
             return LoadFromAppSettings();
         }
+    }
+
+    private static DatabaseConfig Normalize(DatabaseConfig config)
+    {
+        if (config.SslMode is not ("None" or "Preferred" or "Required"))
+        {
+            config.SslMode = "None";
+        }
+
+        return config;
     }
 
     private DatabaseConfig LoadFromAppSettings()
@@ -65,13 +75,13 @@ public sealed class DatabaseConfigService
                     if (dbProp.TryGetProperty("User", out var u) && u.GetString() is { } user) config.User = user;
                     if (dbProp.TryGetProperty("Password", out var pwd) && pwd.GetString() is { } pass) config.Password = pass;
                     if (dbProp.TryGetProperty("SslMode", out var ssl) && ssl.GetString() is { } sm) config.SslMode = sm;
-                    return config;
+                    return Normalize(config);
                 }
             }
         }
         catch { }
 
-        return new DatabaseConfig();
+        return Normalize(new DatabaseConfig());
     }
 
     public void Save(DatabaseConfig config)
