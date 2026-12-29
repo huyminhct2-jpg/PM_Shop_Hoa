@@ -115,9 +115,9 @@ internal static class Issue140FullVerifier
 
         var giaBan = window.FindControl<MoneyTextBox>("GiaBanTextBox");
         var giaVon = window.FindControl<MoneyTextBox>("GiaVonTextBox");
-        var tonKho = window.FindControl<TextBox>("TonKhoTextBox");
+        var tonKho = window.FindControl<TextBox>("KhachDatTextBox");
         if (giaBan is null || giaVon is null || tonKho is null)
-            return Fail("ProductEditorWindow: thiếu ô Giá bán / Giá vốn / Tồn kho.");
+            return Fail("ProductEditorWindow: thiếu ô Giá bán / Giá vốn / KH đặt.");
 
         if (!MoneyBoxVisible(giaBan, "Giá bán") || !MoneyBoxVisible(giaVon, "Giá vốn"))
             return false;
@@ -151,8 +151,8 @@ internal static class Issue140FullVerifier
         Dispatcher.UIThread.RunJobs();
 
         var product = window.Product;
-        if (product.GiaBan != 175000m || product.GiaVon != 120500m || product.TonKhoExcel != 250m)
-            return Fail($"Lưu sản phẩm sai: Giá bán={product.GiaBan}, Giá vốn={product.GiaVon}, Tồn={product.TonKhoExcel}.");
+        if (product.GiaBan != 175000m || product.GiaVon != 120500m || product.KhachDat != 250m)
+            return Fail($"Lưu sản phẩm sai: Giá bán={product.GiaBan}, Giá vốn={product.GiaVon}, KH đặt={product.KhachDat}.");
 
         var reopened = new ProductEditorWindow(product) { Width = 700, Height = 900 };
         Layout(reopened);

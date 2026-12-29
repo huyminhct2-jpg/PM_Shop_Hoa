@@ -6791,11 +6791,11 @@ internal class Program
                     KiemTra(WindowsImeTextInputFix.GetEnabled(supplierWin), "NhaCungCapEditorWindow phải được bật WindowsImeTextInputFix.");
 
                     var tenSpBox = MustFindTextBox(productWin, "TenSanPhamTextBox");
-                    var viTriBox = MustFindTextBox(productWin, "ViTriKhoTextBox");
+                    var khDatBox = MustFindTextBox(productWin, "KhachDatTextBox");
                     tenSpBox.Text = "Hoa hồng đỏ";
-                    viTriBox.Text = "Kệ cửa hàng hoa";
+                    khDatBox.Text = "5";
                     AssertText(tenSpBox, "Hoa hồng đỏ", "ProductEditorWindow.TenSanPhamTextBox");
-                    AssertText(viTriBox, "Kệ cửa hàng hoa", "ProductEditorWindow.ViTriKhoTextBox");
+                    AssertText(khDatBox, "5", "ProductEditorWindow.KhachDatTextBox");
 
                     var tenKhBox = MustFindTextBox(customerWin, "TenKhachHangBox");
                     var ghiChuKhBox = global::Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(customerWin)

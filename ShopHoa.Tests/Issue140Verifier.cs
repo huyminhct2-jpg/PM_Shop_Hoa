@@ -266,7 +266,7 @@ internal static class Issue140Verifier
     {
         var window = new ShopHoa.Views.ProductEditorWindow();
         window.Show();
-        var tonKho = window.FindControl<TextBox>("TonKhoTextBox")!;
+        var tonKho = window.FindControl<TextBox>("KhachDatTextBox")!;
         tonKho.Focus();
 
         var typed = string.Empty;

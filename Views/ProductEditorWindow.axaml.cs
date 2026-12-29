@@ -22,7 +22,6 @@ public partial class ProductEditorWindow : Window
     private readonly bool _cheDoXem;
     private readonly bool _duocSuaGiaBan;
     private readonly bool _duocSuaGiaVon;
-    private readonly bool _duocDieuChinhTonKho;
     public SanPham Product => _product;
 
     public ProductEditorWindow() : this(null)
@@ -51,7 +50,6 @@ public partial class ProductEditorWindow : Window
         // Chế độ chỉ xem thì mọi trường đều khóa, bất kể các quyền chi tiết.
         _duocSuaGiaBan = duocSuaGiaBan && !cheDoXem;
         _duocSuaGiaVon = duocSuaGiaVon && !cheDoXem;
-        _duocDieuChinhTonKho = duocDieuChinhTonKho && !cheDoXem;
         _isNew = product is null;
         _product = product ?? new SanPham
         {
@@ -67,7 +65,6 @@ public partial class ProductEditorWindow : Window
 
         ApCheQuyenTungTruong();
 
-        CaiDatOThongKeSo(TonKhoTextBox);
         CaiDatOThongKeSo(KhachDatTextBox);
         CaiDatOThongKeSo(QuyDoiTextBox);
 
@@ -93,8 +90,8 @@ public partial class ProductEditorWindow : Window
             // Chỉ xem: mọi ô nhập chỉ đọc, ẩn các thao tác thay đổi dữ liệu.
             foreach (var control in new Control[]
                      {
-                          TenSanPhamTextBox, GiaBanTextBox, GiaVonTextBox, TonKhoTextBox,
-                          KhachDatTextBox, ViTriKhoTextBox, LoaiHangTextBox, DuKienHetHangTextBox,
+                          TenSanPhamTextBox, GiaBanTextBox, GiaVonTextBox,
+                          KhachDatTextBox, LoaiHangTextBox,
                           MaDvtCoBanTextBox, QuyDoiTextBox
                       })
             {
@@ -103,11 +100,8 @@ public partial class ProductEditorWindow : Window
             TenSanPhamTextBox.IsReadOnly = true;
             GiaBanTextBox.IsReadOnly = true;
             GiaVonTextBox.IsReadOnly = true;
-            TonKhoTextBox.IsReadOnly = true;
             KhachDatTextBox.IsReadOnly = true;
-            ViTriKhoTextBox.IsReadOnly = true;
             LoaiHangTextBox.IsReadOnly = true;
-            DuKienHetHangTextBox.IsReadOnly = true;
             MaDvtCoBanTextBox.IsReadOnly = true;
             QuyDoiTextBox.IsReadOnly = true;
 
@@ -137,12 +131,6 @@ public partial class ProductEditorWindow : Window
             GiaVonTextBox,
             _duocSuaGiaVon ? "Nhập giá vốn" : "Bạn không có quyền chỉnh giá vốn");
 
-        // Tồn kho chỉ cho gõ khi có quyền điều chỉnh tồn kho.
-        TonKhoTextBox.IsEnabled = _duocDieuChinhTonKho;
-        TonKhoTextBox.IsReadOnly = !_duocDieuChinhTonKho;
-        ToolTip.SetTip(
-            TonKhoTextBox,
-            _duocDieuChinhTonKho ? "Nhập số lượng tồn" : "Bạn không có quyền điều chỉnh tồn kho");
     }
 
     private void LoadProduct()
@@ -169,11 +157,8 @@ public partial class ProductEditorWindow : Window
         // thập phân vô nghĩa (100.000 -> 100) nhưng giữ phần thập phân thật.
         GiaBanTextBox.Value = _product.GiaBan;
         GiaVonTextBox.Value = _product.GiaVon;
-        TonKhoTextBox.Text = SoLuongFormat.Raw(_product.TonKhoExcel);
         KhachDatTextBox.Text = SoLuongFormat.Raw(_product.KhachDat);
-        ViTriKhoTextBox.Text = _product.ViTriKho ?? "";
         LoaiHangTextBox.Text = !string.IsNullOrWhiteSpace(_product.LoaiHang) ? _product.LoaiHang : (_isNew ? "Hàng hóa" : "");
-        DuKienHetHangTextBox.Text = _product.DuKienHetHang ?? "";
     }
 
     private void SaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -214,10 +199,9 @@ public partial class ProductEditorWindow : Window
             return;
         }
 
-        if (!TryReadDecimal(TonKhoTextBox.Text, out var tonKho) ||
-            !TryReadDecimal(KhachDatTextBox.Text, out var khachDat))
+        if (!TryReadDecimal(KhachDatTextBox.Text, out var khachDat))
         {
-            ErrorTextBlock.Text = "Tồn kho và KH đặt phải là số hợp lệ.";
+            ErrorTextBlock.Text = "KH đặt phải là số hợp lệ.";
             return;
         }
 
@@ -284,11 +268,8 @@ public partial class ProductEditorWindow : Window
         _product.QuyDoi = quyDoi;
         _product.GiaBan = giaBan;
         _product.GiaVon = giaVon;
-        _product.TonKhoExcel = tonKho;
         _product.KhachDat = khachDat;
-        _product.ViTriKho = NullIfEmpty(ViTriKhoTextBox.Text);
         _product.LoaiHang = NullIfEmpty(LoaiHangTextBox.Text) ?? "Hàng hóa";
-        _product.DuKienHetHang = NullIfEmpty(DuKienHetHangTextBox.Text);
 
         Close(true);
     }
