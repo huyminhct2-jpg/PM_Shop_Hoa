@@ -7518,8 +7518,8 @@ internal class Program
             "Thiếu file migration issue 136.");
 
         var productEditorXaml = File.ReadAllText(Path.Combine(root, "Views", "ProductEditorWindow.axaml"));
-        KiemTra(productEditorXaml.Contains("MaDvtCoBanTextBox") && productEditorXaml.Contains("QuyDoiTextBox"),
-            "ProductEditorWindow phải cho nhập mã ĐVT cơ bản và hệ số quy đổi.");
+        KiemTra(!productEditorXaml.Contains("MaDvtCoBanTextBox") && !productEditorXaml.Contains("QuyDoiTextBox"),
+            "ProductEditorWindow đã bỏ ô mã ĐVT cơ bản và hệ số quy đổi.");
 
         var vmType = typeof(MainWindowViewModel);
         KiemTra(vmType.GetProperty("SaleDonViTinhOptions") is not null,
