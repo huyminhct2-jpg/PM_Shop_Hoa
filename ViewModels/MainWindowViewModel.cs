@@ -3260,14 +3260,13 @@ public partial class MainWindowViewModel : ObservableObject
 
         var (groups, units) = await LoadProductOptionsAsync();
 
-        // Không có quyền sửa thì mở ở chế độ chỉ xem. Ô giá bán / giá vốn / tồn kho
-        // mở theo đúng quyền chi tiết tương ứng (sua_gia_ban / sua_gia_von / dieu_chinh_ton_kho).
+        // Không có quyền sửa thì mở ở chế độ chỉ xem. Ô giá bán mở theo đúng quyền
+        // chi tiết tương ứng (sua_gia_ban).
         var editor = new ProductEditorWindow(
             product,
             groups,
             units,
             duocSuaGiaBan: DuocSuaGiaBan,
-            duocSuaGiaVon: CoQuyen(PermissionKeys.ProductsUpdateCost),
             duocDieuChinhTonKho: CoQuyen(PermissionKeys.ProductsAdjustStock),
             cheDoXem: !coQuyenSua);
 
@@ -5464,7 +5463,6 @@ public partial class MainWindowViewModel : ObservableObject
                 groups,
                 SaleDonViTinhOptions.ToList(),
                 duocSuaGiaBan: DuocSuaGiaBan,
-                duocSuaGiaVon: CoQuyen(PermissionKeys.ProductsUpdateCost),
                 duocDieuChinhTonKho: CoQuyen(PermissionKeys.ProductsAdjustStock),
                 cheDoXem: false);
 

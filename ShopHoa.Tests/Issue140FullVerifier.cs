@@ -114,12 +114,13 @@ internal static class Issue140FullVerifier
         Layout(window);
 
         var giaBan = window.FindControl<MoneyTextBox>("GiaBanTextBox");
-        var giaVon = window.FindControl<MoneyTextBox>("GiaVonTextBox");
         var tonKho = window.FindControl<TextBox>("KhachDatTextBox");
-        if (giaBan is null || giaVon is null || tonKho is null)
-            return Fail("ProductEditorWindow: thiếu ô Giá bán / Giá vốn / KH đặt.");
+        if (giaBan is null || tonKho is null)
+            return Fail("ProductEditorWindow: thiếu ô Giá bán / KH đặt.");
+        if (window.FindControl<Control>("GiaVonTextBox") is not null)
+            return Fail("ProductEditorWindow: ô Giá vốn phải được bỏ khỏi giao diện.");
 
-        if (!MoneyBoxVisible(giaBan, "Giá bán") || !MoneyBoxVisible(giaVon, "Giá vốn"))
+        if (!MoneyBoxVisible(giaBan, "Giá bán"))
             return false;
 
         var inputBan = giaBan.FindControl<TextBox>("Input")!;
@@ -128,13 +129,6 @@ internal static class Issue140FullVerifier
         giaBan.CommitInput();
         if (giaBan.Value != 175000m || inputBan.Text != "175.000")
             return Fail($"Giá bán sau commit: Value={giaBan.Value}, Text='{inputBan.Text}'.");
-
-        var inputVon = giaVon.FindControl<TextBox>("Input")!;
-        inputVon.Focus();
-        SetText(inputVon, "120500");
-        giaVon.CommitInput();
-        if (giaVon.Value != 120500m)
-            return Fail($"Giá vốn sau commit: {giaVon.Value}.");
 
         SetText(tonKho, "250");
         NumericTextEdit.Commit(tonKho, 999999999m, true, "Tồn kho");
@@ -151,15 +145,16 @@ internal static class Issue140FullVerifier
         Dispatcher.UIThread.RunJobs();
 
         var product = window.Product;
-        if (product.GiaBan != 175000m || product.GiaVon != 120500m || product.KhachDat != 250m)
+        if (product.GiaBan != 175000m || product.GiaVon != 0m || product.KhachDat != 250m)
             return Fail($"Lưu sản phẩm sai: Giá bán={product.GiaBan}, Giá vốn={product.GiaVon}, KH đặt={product.KhachDat}.");
 
         var reopened = new ProductEditorWindow(product) { Width = 700, Height = 900 };
         Layout(reopened);
         var reloadBan = reopened.FindControl<MoneyTextBox>("GiaBanTextBox")!;
-        var reloadVon = reopened.FindControl<MoneyTextBox>("GiaVonTextBox")!;
-        if (reloadBan.Value != 175000m || reloadVon.Value != 120500m)
-            return Fail($"Mở lại sản phẩm sai: Giá bán={reloadBan.Value}, Giá vốn={reloadVon.Value}.");
+        if (reloadBan.Value != 175000m)
+            return Fail($"Mở lại sản phẩm sai: Giá bán={reloadBan.Value}.");
+        if (reopened.FindControl<Control>("GiaVonTextBox") is not null)
+            return Fail("Mở lại sản phẩm: ô Giá vốn phải được bỏ khỏi giao diện.");
 
         return true;
     }
@@ -174,9 +169,7 @@ internal static class Issue140FullVerifier
         Layout(window);
 
         var giaBan = window.FindControl<MoneyTextBox>("GiaBanTextBox")!;
-        var giaVon = window.FindControl<MoneyTextBox>("GiaVonTextBox")!;
         var inputBan = giaBan.FindControl<TextBox>("Input")!;
-        var inputVon = giaVon.FindControl<TextBox>("Input")!;
 
         // 1. Gõ số thập phân bằng dấu '.' (12.5) ở ô Giá bán
         inputBan.Focus();
@@ -194,20 +187,7 @@ internal static class Issue140FullVerifier
         if (giaBan.Value != 12.5m || inputBan.Text != "12,50")
             return Fail($"Commit '12.5' ở Giá bán sai: Value={giaBan.Value}, Text='{inputBan.Text}'.");
 
-        // 2. Gõ số thập phân 0.5 bằng Numpad Decimal ở ô Giá vốn
-        inputVon.Focus();
-        Dispatcher.UIThread.RunJobs();
-        inputVon.SelectAll();
-        TypeKey(inputVon, Key.D0, "0");
-        TypeKey(inputVon, Key.Decimal, ".");
-        TypeKey(inputVon, Key.D5, "5");
-        if (giaVon.Value != 0.5m)
-            return Fail($"Gõ '0.5' ở Giá vốn phải ra 0.5, thực tế {giaVon.Value} ('{inputVon.Text}').");
-        giaVon.CommitInput();
-        if (giaVon.Value != 0.5m || inputVon.Text != "0,50")
-            return Fail($"Commit '0.5' ở Giá vốn sai: Value={giaVon.Value}, Text='{inputVon.Text}'.");
-
-        // 3. Gõ số tiền có dấu '.' hàng nghìn (50.000) vẫn phải ra 50.000 đ
+        // 2. Gõ số tiền có dấu '.' hàng nghìn (50.000) vẫn phải ra 50.000 đ
         inputBan.Focus();
         Dispatcher.UIThread.RunJobs();
         inputBan.SelectAll();

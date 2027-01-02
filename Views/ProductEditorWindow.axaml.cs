@@ -21,7 +21,6 @@ public partial class ProductEditorWindow : Window
     private readonly bool _isNew;
     private readonly bool _cheDoXem;
     private readonly bool _duocSuaGiaBan;
-    private readonly bool _duocSuaGiaVon;
     public SanPham Product => _product;
 
     public ProductEditorWindow() : this(null)
@@ -29,7 +28,6 @@ public partial class ProductEditorWindow : Window
     }
 
     /// <param name="duocSuaGiaBan">Có quyền <c>hanghoa.sua_gia_ban</c>.</param>
-    /// <param name="duocSuaGiaVon">Có quyền <c>hanghoa.sua_gia_von</c>.</param>
     /// <param name="duocDieuChinhTonKho">Có quyền <c>hanghoa.dieu_chinh_ton_kho</c>.</param>
     /// <param name="cheDoXem">
     /// true = chỉ xem chi tiết (mở bằng quyền <c>hanghoa.xem_chi_tiet</c> mà không có
@@ -40,7 +38,6 @@ public partial class ProductEditorWindow : Window
         IReadOnlyList<ProductOption>? groups = null,
         IReadOnlyList<ProductOption>? units = null,
         bool duocSuaGiaBan = true,
-        bool duocSuaGiaVon = true,
         bool duocDieuChinhTonKho = true,
         bool cheDoXem = false)
     {
@@ -49,7 +46,6 @@ public partial class ProductEditorWindow : Window
         _cheDoXem = cheDoXem;
         // Chế độ chỉ xem thì mọi trường đều khóa, bất kể các quyền chi tiết.
         _duocSuaGiaBan = duocSuaGiaBan && !cheDoXem;
-        _duocSuaGiaVon = duocSuaGiaVon && !cheDoXem;
         _isNew = product is null;
         _product = product ?? new SanPham
         {
@@ -80,7 +76,7 @@ public partial class ProductEditorWindow : Window
     }
 
     /// <summary>
-    /// Áp quyền chi tiết lên từng trường: giá bán, giá vốn, tồn kho theo đúng
+    /// Áp quyền chi tiết lên từng trường: giá bán theo đúng
     /// quyền tương ứng; chế độ chỉ xem thì khóa toàn bộ và ẩn thao tác lưu.
     /// </summary>
     private void ApCheQuyenTungTruong()
@@ -90,7 +86,7 @@ public partial class ProductEditorWindow : Window
             // Chỉ xem: mọi ô nhập chỉ đọc, ẩn các thao tác thay đổi dữ liệu.
             foreach (var control in new Control[]
                      {
-                          TenSanPhamTextBox, GiaBanTextBox, GiaVonTextBox,
+                          TenSanPhamTextBox, GiaBanTextBox,
                           KhachDatTextBox, LoaiHangTextBox
                       })
             {
@@ -98,7 +94,6 @@ public partial class ProductEditorWindow : Window
             }
             TenSanPhamTextBox.IsReadOnly = true;
             GiaBanTextBox.IsReadOnly = true;
-            GiaVonTextBox.IsReadOnly = true;
             KhachDatTextBox.IsReadOnly = true;
             LoaiHangTextBox.IsReadOnly = true;
 
@@ -120,14 +115,6 @@ public partial class ProductEditorWindow : Window
             _duocSuaGiaBan
                 ? "Nhập số tiền, ví dụ 50.000 hoặc 1500000"
                 : "Bạn không có quyền chỉnh giá bán");
-
-        // Giá vốn chỉ cho gõ khi có quyền sửa giá vốn.
-        GiaVonTextBox.IsEnabled = _duocSuaGiaVon;
-        GiaVonTextBox.IsReadOnly = !_duocSuaGiaVon;
-        ToolTip.SetTip(
-            GiaVonTextBox,
-            _duocSuaGiaVon ? "Nhập giá vốn" : "Bạn không có quyền chỉnh giá vốn");
-
     }
 
     private void LoadProduct()
@@ -147,11 +134,10 @@ public partial class ProductEditorWindow : Window
         NhomSanPhamComboBox.SelectedItem = FindOption(NhomSanPhamComboBox.ItemsSource, _product.NhomSanPhamId);
         DonViTinhComboBox.SelectedItem = FindOption(DonViTinhComboBox.ItemsSource, _product.DonViTinhId);
 
-        // Giá bán / giá vốn hiển thị kiểu tiền Việt Nam (50.000).
+        // Giá bán hiển thị kiểu tiền Việt Nam (50.000).
         // Tồn kho / KH đặt là số lượng nên dùng định dạng số lượng: bỏ các số 0
         // thập phân vô nghĩa (100.000 -> 100) nhưng giữ phần thập phân thật.
         GiaBanTextBox.Value = _product.GiaBan;
-        GiaVonTextBox.Value = _product.GiaVon;
         KhachDatTextBox.Text = SoLuongFormat.Raw(_product.KhachDat);
         LoaiHangTextBox.Text = !string.IsNullOrWhiteSpace(_product.LoaiHang) ? _product.LoaiHang : (_isNew ? "Hàng hóa" : "");
     }
@@ -182,15 +168,6 @@ public partial class ProductEditorWindow : Window
             LoiGiaBanTextBlock.Text = "Giá bán không hợp lệ.";
             ErrorTextBlock.Text = "Giá bán chưa hợp lệ, vui lòng kiểm tra lại.";
             GiaBanTextBox.Focus();
-            return;
-        }
-
-        if (_duocSuaGiaVon)
-            GiaVonTextBox.CommitInput();
-        var giaVon = GiaVonTextBox.Value;
-        if (giaVon < 0 || giaVon > MoneyInput.GiaTienToiDa)
-        {
-            ErrorTextBlock.Text = "Giá vốn phải là số hợp lệ.";
             return;
         }
 
@@ -236,7 +213,6 @@ public partial class ProductEditorWindow : Window
         }
 
         _product.GiaBan = giaBan;
-        _product.GiaVon = giaVon;
         _product.KhachDat = khachDat;
         _product.LoaiHang = NullIfEmpty(LoaiHangTextBox.Text) ?? "Hàng hóa";
 

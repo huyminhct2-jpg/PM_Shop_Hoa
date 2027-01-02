@@ -729,7 +729,6 @@ public sealed partial class MainWindowViewModel
                 groups,
                 units,
                 duocSuaGiaBan: DuocSuaGiaBan,
-                duocSuaGiaVon: CoQuyen(PermissionKeys.ProductsUpdateCost),
                 duocDieuChinhTonKho: CoQuyen(PermissionKeys.ProductsAdjustStock),
                 cheDoXem: !coQuyenSua);
 

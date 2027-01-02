@@ -2773,7 +2773,7 @@
               <ScrollViewer HorizontalScrollBarVisibility="Auto"
                 VerticalScrollBarVisibility="Auto">
 
-                <Grid MinWidth="1540"
+                <Grid MinWidth="1310"
                   RowDefinitions="Auto,*">
 
                   <!-- HEADER -->
@@ -2783,7 +2783,7 @@
                     BorderThickness="0,0,0,1"
                     Padding="8,0">
 
-                    <Grid ColumnDefinitions="42,150,260,120,120,120,120,120,170,130,90"
+                    <Grid ColumnDefinitions="42,150,260,120,120,120,170,130,90"
                       Height="42">
 
                       <TextBlock Grid.Column="0"
@@ -2812,22 +2812,6 @@
                         VerticalAlignment="Center" />
 
                       <TextBlock Grid.Column="4"
-                        Text="Giá vốn"
-                        FontWeight="SemiBold"
-                        Foreground="#344054"
-                        HorizontalAlignment="Right"
-                        Margin="0,0,10,0"
-                        VerticalAlignment="Center" />
-
-                      <TextBlock Grid.Column="5"
-                        Text="Tồn kho"
-                        FontWeight="SemiBold"
-                        Foreground="#344054"
-                        HorizontalAlignment="Right"
-                        Margin="0,0,10,0"
-                        VerticalAlignment="Center" />
-
-                      <TextBlock Grid.Column="6"
                         Text="Khách đặt"
                         FontWeight="SemiBold"
                         Foreground="#344054"
@@ -2835,25 +2819,25 @@
                         Margin="0,0,10,0"
                         VerticalAlignment="Center" />
 
-                      <TextBlock Grid.Column="7"
+                      <TextBlock Grid.Column="5"
                         Text="Đơn vị tính"
                         FontWeight="SemiBold"
                         Foreground="#344054"
                         VerticalAlignment="Center" />
 
-                      <TextBlock Grid.Column="8"
+                      <TextBlock Grid.Column="6"
                         Text="Thời gian tạo"
                         FontWeight="SemiBold"
                         Foreground="#344054"
                         VerticalAlignment="Center" />
 
-                      <TextBlock Grid.Column="9"
+                      <TextBlock Grid.Column="7"
                         Text="Dự kiến hết hàng"
                         FontWeight="SemiBold"
                         Foreground="#344054"
                         VerticalAlignment="Center" />
 
-                      <TextBlock Grid.Column="10"
+                      <TextBlock Grid.Column="8"
                         Text="Thao tác"
                         FontWeight="SemiBold"
                         Foreground="#344054"
@@ -2876,7 +2860,7 @@
                           Padding="8,0"
                           PointerPressed="OnProductRowPointerPressed">
 
-                          <Grid ColumnDefinitions="42,150,260,120,120,120,120,120,170,130,90"
+                          <Grid ColumnDefinitions="42,150,260,120,120,120,170,130,90"
                             Height="56">
 
                             <!-- ẢNH -->
@@ -2978,27 +2962,8 @@
                               </StackPanel>
                             </Grid>
 
-                            <!-- GIÁ VỐN -->
-                             
-                            <TextBlock Grid.Column="4"
-                              Text="{Binding GiaVon, StringFormat={}{0:N0}}"
-                              Foreground="#344054"
-                              FontSize="13"
-                              HorizontalAlignment="Right"
-                              Margin="0,0,10,0"
-                              VerticalAlignment="Center" />
-
-                            <!-- TỒN KHO -->
-                            <TextBlock Grid.Column="5"
-                              Text="{Binding TonKhoExcel, Converter={x:Static converters:SoLuongHienThiConverter.Instance}}"
-                              Foreground="#344054"
-                              FontSize="13"
-                              HorizontalAlignment="Right"
-                              Margin="0,0,10,0"
-                              VerticalAlignment="Center" />
-
                             <!-- KHÁCH ĐẶT -->
-                            <TextBlock Grid.Column="6"
+                            <TextBlock Grid.Column="4"
                               Text="{Binding KhachDat, Converter={x:Static converters:SoLuongHienThiConverter.Instance}}"
                               Foreground="#344054"
                               FontSize="13"
@@ -3007,7 +2972,7 @@
                               VerticalAlignment="Center" />
 
                             <!-- ĐVT -->
-                            <TextBlock Grid.Column="7"
+                            <TextBlock Grid.Column="5"
                               Text="{Binding DonViTinh}"
                               Foreground="#667085"
                               FontSize="13"
@@ -3016,14 +2981,14 @@
 
                             <!-- THỜI GIAN TẠO: lấy đúng ngày giờ trong database (kể cả khi nhập từ Excel).
                                  Ô không có dữ liệu thì để trống, không hiện 01/01/0001. -->
-                            <TextBlock Grid.Column="8"
+                            <TextBlock Grid.Column="6"
                               Text="{Binding NgayTao, StringFormat={}{0:dd/MM/yyyy HH:mm}, TargetNullValue=''}"
                               Foreground="#667085"
                               FontSize="13"
                               VerticalAlignment="Center" />
 
                             <!-- DỰ KIẾN HẾT HÀNG -->
-                            <TextBlock Grid.Column="9"
+                            <TextBlock Grid.Column="7"
                               Text="{Binding DuKienHetHang}"
                               Foreground="#344054"
                               FontSize="13"
@@ -3031,7 +2996,7 @@
                               TextTrimming="CharacterEllipsis" />
 
                             <!-- THAO TÁC: XÓA HÀNG HÓA KHỎI DANH SÁCH -->
-                            <Button Grid.Column="10"
+                            <Button Grid.Column="8"
                               Classes="toolbar-action"
                               Content="🗑 Xóa"
                               Margin="0"
