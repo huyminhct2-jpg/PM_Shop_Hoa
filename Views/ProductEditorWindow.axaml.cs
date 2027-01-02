@@ -54,7 +54,8 @@ public partial class ProductEditorWindow : Window
         _product = product ?? new SanPham
         {
             MaSanPham = GenerateProductCode(),
-            DuocBanTrucTiep = true
+            DuocBanTrucTiep = true,
+            DangKinhDoanh = true
         };
 
         _groupsList = (groups ?? []).ToList();
