@@ -239,7 +239,6 @@ public sealed partial class MainWindowViewModel
             foreach (var item in SaleCart)
             {
                 item.QuantityChanged -= RecalculateSaleTotal;
-                item.QuantityExceeded -= OnQuantityExceeded;
             }
 
             SaleCart.Clear();
@@ -273,7 +272,6 @@ public sealed partial class MainWindowViewModel
 
                 cartItem.SoLuong = line.SoLuong > 0 ? line.SoLuong : 1;
                 cartItem.QuantityChanged += RecalculateSaleTotal;
-                cartItem.QuantityExceeded += OnQuantityExceeded;
                 SaleCart.Add(cartItem);
             }
 

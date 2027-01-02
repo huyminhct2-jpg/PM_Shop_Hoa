@@ -263,7 +263,6 @@ public sealed partial class MainWindowViewModel
                 GiamGia = dong.GiamGia
             };
             cartItem.QuantityChanged += RecalculateSaleTotal;
-            cartItem.QuantityExceeded += OnQuantityExceeded;
             SaleCart.Add(cartItem);
         }
 
@@ -443,7 +442,6 @@ public sealed partial class MainWindowViewModel
             };
 
             cartItem.QuantityChanged += RecalculateSaleTotal;
-            cartItem.QuantityExceeded += OnQuantityExceeded;
             SaleCart.Add(cartItem);
         }
 

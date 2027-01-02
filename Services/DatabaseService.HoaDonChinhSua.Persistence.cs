@@ -40,13 +40,7 @@ public sealed partial class DatabaseService
 
         var stock = state.Stock[productId];
         var stockAfter = stock.SoLuongTon - delta;
-        if (stockAfter < 0)
-        {
-            var name = state.Products[productId].TenSanPham;
-            throw new InvalidOperationException(
-                $"Sản phẩm \"{name}\" không đủ tồn kho để cập nhật hóa đơn " +
-                $"(tồn hiện tại {stock.SoLuongTon:N3}, cần thêm {Math.Max(0, delta):N3}).");
-        }
+        // Tiệm không dùng tồn kho: cho phép cập nhật hóa đơn kể cả khi tồn không đủ.
 
         await UpdateHoaDonEditStockAsync(connection, transaction, state, productId, stockAfter);
         await WriteHoaDonEditStockHistoryAsync(

@@ -2179,11 +2179,7 @@ public partial class MainWindow : Window
         if (soLuong <= 0)
             return;
 
-        // Nếu vượt tồn kho: chưa cắt số ngay lúc đang gõ dở, sẽ kiểm tra và thông báo khi Enter/LostFocus
-        var heSoQuyDoi = item.HeSoQuyDoi > 0 ? item.HeSoQuyDoi : 1m;
-        if (item.SanPham is not null && item.SanPham.TonKho > 0 && soLuong > item.SanPham.TonKho / heSoQuyDoi)
-            return;
-
+        // Tiệm không dùng tồn kho: không giới hạn số lượng theo tồn.
         var caret = tb.CaretIndex;
         var selStart = tb.SelectionStart;
         var selEnd = tb.SelectionEnd;
@@ -2271,14 +2267,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        var heSoQuyDoi = item.HeSoQuyDoi > 0 ? item.HeSoQuyDoi : 1m;
-        if (item.SanPham is not null && item.SanPham.TonKho > 0 && soLuong > item.SanPham.TonKho / heSoQuyDoi)
-        {
-            viewModel.StatusMessage = $"⚠️ Sản phẩm '{item.SanPham.TenSanPham}' chỉ còn tồn kho {item.SanPham.TonKho:N0}!";
-            tb.SelectAll();
-            return;
-        }
-
         _suppressQuantityTextChanged = true;
         try
         {
@@ -2339,26 +2327,9 @@ public partial class MainWindow : Window
                 }
                 else
                 {
-                    var heSoQuyDoi = item.HeSoQuyDoi > 0 ? item.HeSoQuyDoi : 1m;
-                    var tonTheoDonVi = item.SanPham is not null && item.SanPham.TonKho > 0
-                        ? item.SanPham.TonKho / heSoQuyDoi
-                        : parsed;
-
-                    if (item.SanPham is not null && item.SanPham.TonKho > 0 && parsed > tonTheoDonVi)
-                    {
-                        item.SoLuong = tonTheoDonVi;
-                        if (isItemInActiveCart)
-                        {
-                            viewModel.StatusMessage = $"⚠️ Sản phẩm '{item.SanPham.TenSanPham}' chỉ còn tồn kho {item.SanPham.TonKho:N0}. Đã điều chỉnh về mức tối đa.";
-                            viewModel.CapNhatTongTienBanHangCommand.Execute(null);
-                        }
-                    }
-                    else
-                    {
-                        item.SoLuong = parsed;
-                        if (isItemInActiveCart)
-                            viewModel.CapNhatTongTienBanHangCommand.Execute(null);
-                    }
+                    item.SoLuong = parsed;
+                    if (isItemInActiveCart)
+                        viewModel.CapNhatTongTienBanHangCommand.Execute(null);
                 }
             }
 

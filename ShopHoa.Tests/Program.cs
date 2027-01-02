@@ -20,6 +20,8 @@ internal class Program
             return DebtRefactorVerifier.Run();
         if (args.Contains("--verify-sale-payment-calculator", StringComparer.OrdinalIgnoreCase))
             return ThanhToanBanHangCalculatorVerifier.Run();
+        if (args.Contains("--verify-ban-khong-can-ton-kho", StringComparer.OrdinalIgnoreCase))
+            return await BanKhongCanTonKhoVerifier.RunAsync();
         if (args.Contains("--verify-customer-refresh-test01", StringComparer.OrdinalIgnoreCase))
         {
             var configService = new DatabaseConfigService();
@@ -7517,9 +7519,9 @@ internal class Program
             "DatabaseService phải đọc ma_dvt_co_ban/quy_doi của sản phẩm.");
         KiemTra(dbSource.Contains("ma_dvt_co_ban = @MaDvtCoBan") && dbSource.Contains("quy_doi = @QuyDoi"),
             "DatabaseService phải lưu ma_dvt_co_ban/quy_doi khi sửa sản phẩm.");
-        KiemTra(dbSource.Contains("item.SoLuongQuyDoi > item.SanPham.TonKho")
+        KiemTra(!dbSource.Contains("item.SoLuongQuyDoi > item.SanPham.TonKho")
             && dbSource.Contains("tonTruoc - soLuongXuatKho"),
-            "DatabaseService phải trừ tồn kho theo số lượng đã quy đổi.");
+            "DatabaseService không chặn bán theo tồn kho nhưng vẫn ghi nhận số lượng đã quy đổi.");
         KiemTra(File.Exists(Path.Combine(root, "database", "migration_issue136_don_vi_tinh_quy_doi.sql")),
             "Thiếu file migration issue 136.");
 

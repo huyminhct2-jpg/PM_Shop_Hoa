@@ -5195,24 +5195,10 @@ public partial class MainWindowViewModel : ObservableObject
 
         StatusMessage = string.Empty;
 
-        // 1. Hết hàng → không cho thêm
-        if (product.HetHang || product.TonKho <= 0)
-        {
-            StatusMessage = $"⚠️ Sản phẩm '{product.TenSanPham}' đã hết hàng, không thể thêm vào giỏ.";
-            return false;
-        }
-
-        // 2. Kiểm tra số lượng hiện có trong giỏ
+        // Tiệm không dùng tồn kho: không chặn hết hàng và không giới hạn số lượng theo tồn.
+        // 1. Kiểm tra số lượng hiện có trong giỏ
         var existing = SaleCart.FirstOrDefault(item => item.SanPham.Id == product.Id);
         var donViTinhMacDinh = TimSaleDonViTinhOption(product);
-        var currentQuantityInCart = existing?.SoLuongQuyDoi ?? 0m;
-        var heSoThem = existing?.HeSoQuyDoi ?? TinhHeSoQuyDoi(product, donViTinhMacDinh);
-
-        if (currentQuantityInCart + heSoThem > product.TonKho)
-        {
-            StatusMessage = $"⚠️ Sản phẩm '{product.TenSanPham}' chỉ còn tồn kho {product.TonKho:N0}!";
-            return false;
-        }
 
         // 3. Chưa có giá bán
         if (product.GiaBan <= 0)
@@ -5273,7 +5259,6 @@ public partial class MainWindowViewModel : ObservableObject
 
             item.SoLuong = 1;
             item.QuantityChanged += RecalculateSaleTotal;
-            item.QuantityExceeded += OnQuantityExceeded;   // đăng ký sự kiện vượt tồn
             SaleCart.Add(item);
             targetItem = item;
         }
@@ -5290,10 +5275,6 @@ public partial class MainWindowViewModel : ObservableObject
         RecalculateSaleTotal();
     }
 
-    private void OnQuantityExceeded(SaleCartItem item)
-    {
-        StatusMessage = $"⚠️ Sản phẩm '{item.SanPham.TenSanPham}' chỉ còn tồn kho {item.SanPham.TonKho:N0}. Đã điều chỉnh về mức tối đa.";
-    }
 
     [RelayCommand]
     private void TangSoLuong(SaleCartItem? item)
@@ -5301,12 +5282,6 @@ public partial class MainWindowViewModel : ObservableObject
         if (item?.SanPham is null) return;
 
         (OwnerWindow as MainWindow)?.CommitActiveSaleInputs();
-
-        if (item.SoLuongQuyDoi + item.HeSoQuyDoi > item.SanPham.TonKho)
-        {
-            StatusMessage = $"⚠️ Sản phẩm '{item.SanPham.TenSanPham}' chỉ còn tồn kho {item.SanPham.TonKho:N0}!";
-            return;
-        }
 
         StatusMessage = string.Empty;
         item.SoLuong += 1;          // setter tự clamp
@@ -5330,7 +5305,6 @@ public partial class MainWindowViewModel : ObservableObject
         if (item is null) return;
 
         item.QuantityChanged -= RecalculateSaleTotal;
-        item.QuantityExceeded -= OnQuantityExceeded;
         SaleCart.Remove(item);
         RecalculateSaleTotal();
     }
@@ -8631,39 +8605,7 @@ public partial class MainWindowViewModel : ObservableObject
             return;
         }
 
-        // Kiểm tra tồn kho thực tế từ Database tại thời điểm thanh toán để tránh bán vượt tồn
-        // (đặc biệt khi nhiều tab đơn hàng cùng chứa sản phẩm hoặc sản phẩm vừa bán ở máy/đơn khác)
-        foreach (var item in SaleCart)
-        {
-            var tonThucTe = await _db.LayTonKhoThucTeAsync(item.SanPham.Id);
-            item.SanPham.TonKho = tonThucTe;
-            item.SanPham.TonKhoExcel = tonThucTe;
-
-            if (item.SoLuongQuyDoi > tonThucTe)
-            {
-                item.SoLuong = Math.Max(1, Math.Floor(tonThucTe / (item.HeSoQuyDoi > 0 ? item.HeSoQuyDoi : 1m)));
-                RecalculateSaleTotal();
-
-                StatusMessage =
-                    $"⚠️ Sản phẩm '{item.SanPham.TenSanPham}' hiện chỉ còn tồn {tonThucTe:N0} trong kho. " +
-                    "Đã điều chỉnh số lượng. Kiểm tra lại rồi bấm Thanh toán.";
-                return;
-            }
-        }
-
-        var vuotTon = SaleCart.FirstOrDefault(x => x.SoLuongQuyDoi > x.SanPham.TonKho);
-        if (vuotTon is not null)
-        {
-            // Ép về tồn kho tối đa
-            vuotTon.SoLuong = vuotTon.SanPham.TonKho / (vuotTon.HeSoQuyDoi > 0 ? vuotTon.HeSoQuyDoi : 1m);
-            RecalculateSaleTotal();
-
-            StatusMessage =
-                $"⚠️ Sản phẩm '{vuotTon.SanPham.TenSanPham}' chỉ còn tồn {vuotTon.SanPham.TonKho:N0}. " +
-                "Đã điều chỉnh số lượng. Kiểm tra lại rồi bấm Thanh toán.";
-            return;
-        }
-
+        // Tiệm không dùng tồn kho: không kiểm tra/chặn bán vượt tồn.
         if (SaleTotal < 0)
         {
             StatusMessage = "Tổng tiền không hợp lệ. Vui lòng kiểm tra lại giỏ hàng.";

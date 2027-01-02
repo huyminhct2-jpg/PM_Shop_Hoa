@@ -2167,17 +2167,7 @@
                           <StackPanel Orientation="Horizontal" Spacing="10">
                             <TextBlock Text="{Binding GiaBan, StringFormat={}{0:N0} đ}"
                                        Foreground="#087F6E" FontWeight="Bold" FontSize="12" />
-                            <TextBlock FontSize="11" Foreground="#666">
-                              <Run Text="Tồn " />
-                              <Run Text="{Binding TonKho, StringFormat={}{0:N0}}" FontWeight="SemiBold"
-                                  Foreground="#078C7A" />
-                            </TextBlock>
                           </StackPanel>
-                          <Border Background="#FFEEE2" CornerRadius="3" Padding="5,1"
-                                  HorizontalAlignment="Left" IsVisible="{Binding HetHang}">
-                            <TextBlock Text="Hết hàng" Foreground="#E53935"
-                                       FontWeight="Bold" FontSize="10.5" />
-                          </Border>
                         </StackPanel>
                       </Button>
                     </Grid>
@@ -2254,7 +2244,7 @@
                                 Command="{Binding ElementName=RootWindow, Path=DataContext.XoaKhoiGioHangCommand}"
                                 CommandParameter="{Binding}" />
 
-                        <!-- Số lượng + thành tiền + tồn còn -->
+                        <!-- Số lượng + thành tiền -->
                         <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0"
                               ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
 
@@ -2289,13 +2279,6 @@
                                      Text="{Binding ThanhTien, StringFormat={}{0:N0} đ}"
                                      Foreground="#087F6E" FontWeight="Bold" FontSize="14"
                                      VerticalAlignment="Center" HorizontalAlignment="Center" />
-
-                          <!-- Tồn còn -->
-                          <TextBlock Grid.Column="2" FontSize="11" Foreground="#666"
-                                     VerticalAlignment="Center">
-                            <Run Text="Còn " />
-                            <Run Text="{Binding TonConLai, StringFormat={}{0:N0}}" FontWeight="Bold" />
-                          </TextBlock>
                         </Grid>
                       </Grid>
                     </Border>
@@ -2773,7 +2756,7 @@
               <ScrollViewer HorizontalScrollBarVisibility="Auto"
                 VerticalScrollBarVisibility="Auto">
 
-                <Grid MinWidth="1310"
+                <Grid MinWidth="1140"
                   RowDefinitions="Auto,*">
 
                   <!-- HEADER -->
@@ -2783,7 +2766,7 @@
                     BorderThickness="0,0,0,1"
                     Padding="8,0">
 
-                    <Grid ColumnDefinitions="42,150,260,120,120,120,170,130,90"
+                    <Grid ColumnDefinitions="42,150,260,120,120,120,170,90"
                       Height="42">
 
                       <TextBlock Grid.Column="0"
@@ -2832,12 +2815,6 @@
                         VerticalAlignment="Center" />
 
                       <TextBlock Grid.Column="7"
-                        Text="Dự kiến hết hàng"
-                        FontWeight="SemiBold"
-                        Foreground="#344054"
-                        VerticalAlignment="Center" />
-
-                      <TextBlock Grid.Column="8"
                         Text="Thao tác"
                         FontWeight="SemiBold"
                         Foreground="#344054"
@@ -2860,7 +2837,7 @@
                           Padding="8,0"
                           PointerPressed="OnProductRowPointerPressed">
 
-                          <Grid ColumnDefinitions="42,150,260,120,120,120,170,130,90"
+                          <Grid ColumnDefinitions="42,150,260,120,120,120,170,90"
                             Height="56">
 
                             <!-- ẢNH -->
@@ -2987,16 +2964,8 @@
                               FontSize="13"
                               VerticalAlignment="Center" />
 
-                            <!-- DỰ KIẾN HẾT HÀNG -->
-                            <TextBlock Grid.Column="7"
-                              Text="{Binding DuKienHetHang}"
-                              Foreground="#344054"
-                              FontSize="13"
-                              VerticalAlignment="Center"
-                              TextTrimming="CharacterEllipsis" />
-
                             <!-- THAO TÁC: XÓA HÀNG HÓA KHỎI DANH SÁCH -->
-                            <Button Grid.Column="8"
+                            <Button Grid.Column="7"
                               Classes="toolbar-action"
                               Content="🗑 Xóa"
                               Margin="0"

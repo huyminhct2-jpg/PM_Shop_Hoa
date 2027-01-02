@@ -53,34 +53,13 @@ public partial class SaleCartItem : ObservableObject
         set
         {
             var safeValue = value <= 0 ? 1 : value;
-            var biGioiHan = false;
 
-            var heSo = HeSoQuyDoi > 0 ? HeSoQuyDoi : 1m;
-            var tonTheoDonVi = SanPham is not null && SanPham.TonKho > 0
-                ? SanPham.TonKho / heSo
-                : decimal.MaxValue;
-
-            if (SanPham != null && SanPham.TonKho > 0 && safeValue > tonTheoDonVi)
-            {
-                safeValue = tonTheoDonVi;
-                biGioiHan = true;
-            }
-
+            // Số lượng bán không còn bị giới hạn theo tồn kho (tiệm không dùng tồn kho).
             // Làm tròn nhẹ nếu gần như số nguyên (tránh 37.0000001)
             if (Math.Abs(safeValue - Math.Round(safeValue)) < 0.0001m)
                 safeValue = Math.Round(safeValue);
 
-            var changed = SetProperty(ref _soLuong, safeValue);
-
-            if (biGioiHan)
-            {
-                QuantityExceeded?.Invoke(this);
-                if (!changed)
-                {
-                    // Ép TextBox cập nhật dù giá trị field không đổi so với lần trước
-                    OnPropertyChanged(nameof(SoLuong));
-                }
-            }
+            SetProperty(ref _soLuong, safeValue);
 
             OnPropertyChanged(nameof(SoLuongQuyDoi));
             OnPropertyChanged(nameof(ThanhTien));

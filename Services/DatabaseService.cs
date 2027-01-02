@@ -6836,10 +6836,7 @@ public sealed partial class DatabaseService
                 throw new InvalidOperationException(
                     $"Sản phẩm \"{item.SanPham.TenSanPham}\" chưa được lưu vào hệ thống nên không thể bán.");
 
-            if (item.SoLuongQuyDoi > item.SanPham.TonKho)
-                throw new InvalidOperationException(
-                    $"Sản phẩm \"{item.SanPham.TenSanPham}\" chỉ còn tồn kho {item.SanPham.TonKho:N0}, " +
-                    $"không thể bán {item.SoLuong:N0} {item.DonViTinh}.");
+            // Tiệm không dùng tồn kho: không chặn bán theo tồn.
 
             if (item.SanPham.GiaBan <= 0)
                 throw new InvalidOperationException(
@@ -9780,12 +9777,8 @@ public sealed partial class DatabaseService
         var soLuongXuatKho = item.SoLuongQuyDoi > 0 ? item.SoLuongQuyDoi : item.SoLuong;
         var tonSau = tonTruoc - soLuongXuatKho;
 
-        if (!coBanGhiTon)
-            canhBao.Add(
-                $"\"{item.SanPham.TenSanPham}\" chưa có số tồn trong kho, tồn sau khi bán = {tonSau:N0}.");
-        else if (tonSau < 0)
-            throw new InvalidOperationException(
-                $"Sản phẩm \"{item.SanPham.TenSanPham}\" không đủ tồn kho để thanh toán (tồn kho thực tế: {tonTruoc:N0}, yêu cầu bán: {soLuongXuatKho:N0}). Giao dịch đã hủy.");
+        // Tiệm không dùng tồn kho: cho phép bán kể cả khi tồn = 0 (tồn có thể âm),
+        // không chặn thanh toán vì thiếu tồn.
 
         await connection.ExecuteAsync(
             upsertTonSql,
