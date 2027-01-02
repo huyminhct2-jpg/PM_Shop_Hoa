@@ -188,6 +188,15 @@
                 </ComboBox>
                     </StackPanel>
 
+                    <!-- Công nợ cũ (chỉ hiện khi thêm khách hàng mới) -->
+                    <StackPanel x:Name="PanelCongNoCu">
+                        <TextBlock Classes="label" Text="Công nợ cũ (đ)"/>
+                        <controls:MoneyTextBox x:Name="CongNoCuBox"
+                                               Value="0"
+                                               Watermark="Ví dụ 500000 - số tiền khách đang nợ"/>
+                        <TextBlock Classes="hint" Text="Số tiền khách đang nợ từ trước. Phần mềm ghi vào công nợ đầu kỳ của khách."/>
+                    </StackPanel>
+
                     <!-- ===== ĐỊA CHỈ ===== -->
                     <Border Background="White" BorderBrush="#D8E5E0" BorderThickness="1" CornerRadius="10" Padding="14">
                         <StackPanel Spacing="10">

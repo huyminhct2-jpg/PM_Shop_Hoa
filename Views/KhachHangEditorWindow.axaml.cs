@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using ShopHoa.Controls;
 using ShopHoa.Models;
 using Avalonia.Input;
 
@@ -83,6 +84,14 @@ public partial class KhachHangEditorWindow : Window
             }
         }
 
+        // ===== Công nợ cũ: chỉ nhập khi thêm khách hàng mới =====
+        var panelCongNoCu = this.FindControl<StackPanel>("PanelCongNoCu");
+        var congNoCuBox = this.FindControl<MoneyTextBox>("CongNoCuBox");
+        if (panelCongNoCu is not null)
+            panelCongNoCu.IsVisible = !IsEditMode;
+        if (congNoCuBox is not null && !IsEditMode)
+            congNoCuBox.Value = Customer.CongNoCu;
+
         // ===== Chọn loại địa chỉ =====
         if (!string.IsNullOrWhiteSpace(Customer.QuanHuyen))
         {
@@ -141,6 +150,7 @@ public partial class KhachHangEditorWindow : Window
             TenCongTy = customer.TenCongTy,
             DiaChiXuatHoaDon = customer.DiaChiXuatHoaDon,
             GhiChu = customer.GhiChu,
+            CongNoCu = customer.CongNoCu,
             TrangThai = customer.TrangThai,
             NgayTao = customer.NgayTao,
             NgayCapNhat = customer.NgayCapNhat
@@ -196,6 +206,25 @@ public partial class KhachHangEditorWindow : Window
         Customer.DiaChiXuatHoaDon = Customer.DiaChiXuatHoaDon?.Trim();
         Customer.GhiChu = Customer.GhiChu?.Trim();
         Customer.NhomKhachHangId = NhomKhachHangDaChon?.Id;
+
+        // ==============================
+        // CÔNG NỢ CŨ (chỉ khi thêm mới)
+        // ==============================
+        if (!IsEditMode)
+        {
+            var congNoCuBox = this.FindControl<MoneyTextBox>("CongNoCuBox");
+            if (congNoCuBox is not null)
+            {
+                congNoCuBox.CommitInput();
+                if (congNoCuBox.Value < 0)
+                {
+                    HienLoi("Công nợ cũ không được âm.");
+                    congNoCuBox.FocusInput();
+                    return;
+                }
+                Customer.CongNoCu = congNoCuBox.Value;
+            }
+        }
 
         // ==============================
         // KIỂM TRA TÊN KHÁCH HÀNG

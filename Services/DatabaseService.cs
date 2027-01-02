@@ -4991,6 +4991,30 @@ public sealed partial class DatabaseService
                 customer.GhiChu
             });
 
+        // Công nợ cũ (nếu có) ghi thành dòng nợ đầu kỳ trong sổ cái công nợ khách hàng
+        if (customer.CongNoCu > 0)
+        {
+            await connection.ExecuteAsync(
+                """
+                INSERT INTO lich_su_cong_no_khach_hang
+                (khach_hang_id, chi_nhanh_id, loai_giao_dich, loai_chung_tu, ma_chung_tu,
+                 ghi_no, ghi_co, so_du, thoi_gian, nguoi_thuc_hien_id, ghi_chu)
+                VALUES
+                (@KhachHangId, @ChiNhanhId, 'GHI_NO_DAU_KY', 'CONG_NO', @MaChungTu,
+                 @GhiNo, 0, @SoDu, NOW(), @NguoiThucHienId, @GhiChu);
+                """,
+                new
+                {
+                    KhachHangId = id,
+                    ChiNhanhId = Session.CurrentUser?.ChiNhanhId ?? 1,
+                    MaChungTu = $"NO_DAU_KY-{id}",
+                    GhiNo = customer.CongNoCu,
+                    SoDu = customer.CongNoCu,
+                    NguoiThucHienId = Session.CurrentUser?.Id,
+                    GhiChu = "Công nợ cũ khi thêm khách hàng"
+                });
+        }
+
         await LogSubAccountActivityAsync(
             "Thêm khách hàng",
             "KHACH_HANG",

@@ -50,6 +50,13 @@ public sealed class KhachHang
     public string? TenCongTy { get; set; }
     public string? DiaChiXuatHoaDon { get; set; }
     public string? GhiChu { get; set; }
+
+    /// <summary>
+    /// Công nợ cũ nhập khi thêm khách hàng mới (không phải cột trong bảng khach_hang).
+    /// Giá trị > 0 được ghi thành dòng nợ đầu kỳ GHI_NO_DAU_KY trong sổ cái công nợ.
+    /// </summary>
+    public decimal CongNoCu { get; set; }
+
     public bool TrangThai { get; set; } = true;
     public DateTime? NgayTao { get; set; }
     public DateTime? NgayCapNhat { get; set; }
